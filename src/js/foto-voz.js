@@ -38,41 +38,76 @@ const SPEC_FORMAT=`Responda só com JSON neste formato (medidas em centímetros)
 - tipo do móvel: balcao, aereo, gaveteiro, armario, roupeiro, estante, comoda, escrivaninha ou livre.
 - vaos da esquerda para a direita. tipo do vão: porta (uma folha), porta2 (porta dupla), gavetas, pgav (porta em cima de gavetas no mesmo vão; qtd = gavetas), correr (portas de correr; "folhas": 2 ou 3) ou nicho (aberto). qtd = gavetas, ou prateleiras em porta e nicho. largura 0 = automática.
 - altura_piso: distância do chão até a base do móvel (aéreo costuma ser 150). Medida que faltar: use a medida comum de marcenaria e diga em "duvidas".`;
-// frase → móvel, sem internet (entende o jeito comum de falar na oficina)
-function parseSpeech(txt){
-  const NW={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10};
-  let t=" "+txt.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/(\d),(\d)/g,"$1.$2").replace(/[^a-z0-9. ]+/g," ")+" ";
-  t=t.replace(/\b(um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)\b/g,w=>NW[w]).replace(/\s+/g," ");
-  const tipo=[["roupeiro","roupeiro|guarda roupa|guardaroupa"],["aereo","aereo|armario de cima|suspenso"],["gaveteiro","gaveteiro"],["comoda","comoda"],["escrivaninha","escrivaninha|mesa de estudo|mesa de escritorio"],["estante","estante|prateleira aberta|livreiro"],["armario","armario"],["balcao","balcao|gabinete|pia"]].find(([k,r])=>new RegExp("\\b("+r+")\\b").test(t));
+// frase → móvel, sem internet (entende o jeito comum de falar na oficina; vários móveis numa frase)
+const FALA_NUM={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300};
+const FALA_QTD="(?:gavetas?|portas?|prateleiras?|folhas?|nichos?|vaos?)";
+function normFala(txt){
+  let t=" "+String(txt||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/(\d),(\d)/g,"$1.$2").replace(/[^a-z0-9. ]+/g," ").replace(/\.(?!\d)/g," ")+" ";
+  t=t.replace(new RegExp("\\b("+Object.keys(FALA_NUM).join("|")+")\\b","g"),w=>"#"+FALA_NUM[w]).replace(/\s+/g," ");
+  // números falados por extenso: "cento e quarenta e sete" → 147, "noventa e cinco" → 95 (não junta "40 e 2 aéreos" digitado)
+  for(let i=0;i<3;i++) t=t.replace(/#(\d+) e #(\d+)\b/g,(s,a,b)=>{a=+a; b=+b; return a>=20&&a%10===0&&b<(a%100===0?100:10)?"#"+(a+b):s});
+  t=t.replace(/#/g,"");
+  // metros e milímetros viram centímetros
+  t=t.replace(/\b(\d+(?:\.\d+)?) ?(?:metros?|m)\b(?: e (meio|\d+)(?: ?(?:centimetros?|cm))?)?/g,(s,a,b)=>{a=+a; if(a>=10) return s; const c=Math.round(a*100+(b==="meio"?50:b?+b:0)); return " "+c+" cm"});
+  t=t.replace(/\b(\d+(?:\.\d+)?) ?(?:milimetros?|mm)\b/g,(s,a)=>" "+(Math.round(+a)/10)+" cm").replace(/\bcentimetros?\b/g,"cm");
+  return t.replace(/\s+/g," ");
+}
+const FALA_TIPOS=[["roupeiro","guarda ?roupas?|roupeiros?"],["aereo","armarios? de cima|armarios? suspensos?|aereos?|suspensos?"],["gaveteiro","gaveteiros?"],["comoda","comodas?"],["escrivaninha","escrivaninhas?|mesas? de estudo|mesas? de escritorio"],["estante","estantes?|livreiros?"],["armario","armarios?"],["balcao","balcao|balcoes|gabinetes?|pia"]];
+const FALA_TIPO_RE=new RegExp("\\b(?:"+FALA_TIPOS.map(x=>x[1]).join("|")+")\\b","g");
+function parseUm(t){
+  const tipo=FALA_TIPOS.find(([k,r])=>new RegExp("\\b(?:"+r+")\\b").test(t));
   const tk=tipo?tipo[0]:"livre", T=TPL[tk];
-  const lab=(re)=>{const m=t.match(re); return m?+m[1]:0};
-  let W=lab(/largura (?:de )?(\d+(?:\.\d+)?)/)||lab(/(\d+(?:\.\d+)?) (?:cm )?de largura/);
-  let H=lab(/altura (?:de )?(\d+(?:\.\d+)?)/)||lab(/(\d+(?:\.\d+)?) (?:cm )?de altura/)||lab(/(\d+(?:\.\d+)?) (?:cm )?de alto/);
-  let D=lab(/profundidade (?:de )?(\d+(?:\.\d+)?)/)||lab(/(\d+(?:\.\d+)?) (?:cm )?de (?:profundidade|fundo)/);
-  const E=lab(/(?:a|com) (\d+(?:\.\d+)?) (?:cm )?do (?:chao|piso)/)||lab(/altura do (?:chao|piso) (?:de )?(\d+(?:\.\d+)?)/);
-  const seq=t.match(/(\d+(?:\.\d+)?)(?: cm)? (?:por|x) (\d+(?:\.\d+)?)(?:(?: cm)? (?:por|x) (\d+(?:\.\d+)?))?/);
+  const N="(\\d+(?:\\.\\d+)?)";
+  const lab=(...res)=>{for(const re of res){const m=t.match(re); if(m) return +m[1]} return 0};
+  let W=lab(new RegExp(N+" (?:cm )?de (?:largura|comprimento|frente)"),new RegExp("(?:largura|comprimento) (?:de )?"+N));
+  let H=lab(new RegExp(N+" (?:cm )?de alt(?:ura|o)\\b"),new RegExp("\\baltura (?:de )?"+N));
+  let D=lab(new RegExp(N+" (?:cm )?de (?:profundidade|fundo)"),new RegExp("profundidade (?:de )?"+N));
+  const E=lab(new RegExp("(?:a|com|fica a) "+N+" (?:cm )?do (?:chao|piso)"),new RegExp("altura do (?:chao|piso) (?:de )?"+N));
+  const seq=t.match(new RegExp(N+"(?: cm)? (?:por|x) "+N+"(?:(?: cm)? (?:por|x) "+N+")?"));
   if(seq){const a=+seq[1],b=+seq[2],c=seq[3]?+seq[3]:0;
     if(!W) W=a;
     if(c){if(!H) H=b; if(!D) D=c}
     else if(["balcao","gaveteiro","comoda","escrivaninha"].includes(tk)&&b<=65){if(!D) D=b}
     else if(!H) H=b;
   }
-  if(!W){const m=t.match(/\b(\d+(?:\.\d+)?)\b(?! ?(?:cm )?(?:gavetas?|portas?|prateleiras?|folhas?|nichos?|do chao|do piso))/); if(m&&!(E&&+m[1]===E)) W=+m[1]}
+  if(!W) for(const m of t.matchAll(new RegExp("\\b"+N+"\\b(?! ?(?:cm )?(?:"+FALA_QTD+"|do chao|do piso|de (?:altura|alto|profundidade|fundo)))","g"))){const x=+m[1]; if((x>=10||/\./.test(m[1]))&&!(E&&x===E)&&x!==H&&x!==D){W=x; break}}
+  const m100=x=>x>0&&x<5?Math.round(x*100):x; W=m100(W); H=m100(H); D=m100(D); // "1.47" falado sem "metro"
   const cnt=re=>{const m=t.match(re); return m?(+m[1]||1):0};
   const portas=cnt(/(\d+)? ?portas?\b(?! de correr)/)||(/\bporta\b/.test(t)?1:0), gav=cnt(/(\d+)? ?gavetas?\b/), prat=cnt(/(\d+)? ?prateleiras?\b/);
-  const correr=/correr|deslizante/.test(t), sobre=/porta(?:s)? (?:em cima|sobre|acima)|gavetas? (?:embaixo|em baixo|abaixo)|em cima d[ae]s? gavetas?/.test(t), nicho=/\bnichos?\b|abert[oa]/.test(t);
+  const correr=/correr|deslizante/.test(t), sobre=/portas? (?:em cima|sobre|acima)|gavetas? (?:embaixo|em baixo|abaixo)|em cima d[ae]s? gavetas?/.test(t), nicho=/\bnichos?\b|\babert[oa]s?\b|sem portas?/.test(t);
   const nc=cnt(/(\d+) ?portas? de correr/)||cnt(/correr com (\d+) folhas?/);
   const vaos=[];
   if(correr) vaos.push({largura:0,tipo:"correr",qtd:prat||(tk==="roupeiro"?4:1),folhas:nc>=3?3:2});
   else if(sobre&&gav) vaos.push({largura:0,tipo:"pgav",qtd:gav,folhas:portas>=2?2:1});
   else {
     if(gav) vaos.push({largura:portas||nicho?45:0,tipo:"gavetas",qtd:gav});
-    let p=portas; while(p>0){if(p>=2){vaos.push({largura:0,tipo:"porta2",qtd:prat||1}); p-=2} else {vaos.push({largura:0,tipo:"porta",qtd:prat||1}); p--}}
-    if(nicho&&!portas) vaos.push({largura:0,tipo:"nicho",qtd:prat||1});
+    let p=/sem portas?/.test(t)?0:portas; const sozinhas=p>=3&&p%2===1; // 3 portas: três vãos iguais
+    while(p>0){if(p>=2&&!sozinhas){vaos.push({largura:0,tipo:"porta2",qtd:prat||1}); p-=2} else {vaos.push({largura:0,tipo:"porta",qtd:prat||1}); p--}}
+    if(nicho&&!(vaos.some(v=>/porta/.test(v.tipo)))) vaos.push({largura:0,tipo:"nicho",qtd:prat||1});
     if(gav&&vaos.length>1&&tk!=="gaveteiro") vaos.push(vaos.shift()); // gavetas à direita, como no balcão da pia
   }
-  const ok=!!(W||vaos.length||tipo);
-  return ok?{moveis:[{nome:T.name,tipo:tk,largura:W,altura:H,profundidade:D,altura_piso:E||(tk==="aereo"?150:0),vaos}]}:null;
+  const rod=/sem rodape/.test(t)?0:lab(new RegExp("rodape (?:de )?"+N));
+  if(!(W||vaos.length||tipo)) return null;
+  const qm=tipo&&t.match(new RegExp("^ ?(\\d+) (?:"+tipo[1]+")\\b")), qtd=qm?clamp(+qm[1],1,6):1;
+  const falt=[!W&&"largura "+T.W,!H&&"altura "+T.H,!D&&"profundidade "+T.D].filter(Boolean);
+  const o={nome:T.name,tipo:tk,largura:W,altura:H,profundidade:D,altura_piso:E||(tk==="aereo"?T.elev:0),vaos,_falt:falt};
+  if(/sem rodape/.test(t)||rod) o.rodape=rod;
+  return Array.from({length:qtd},()=>Object.assign({},o,{vaos:vaos.map(v=>Object.assign({},v))}));
+}
+function parseSpeech(txt){
+  const t=normFala(txt), hits=[];
+  for(const m of t.matchAll(FALA_TIPO_RE)){
+    const prev=hits[hits.length-1];
+    if(prev&&/^ ?(?:d[aeo]s?|para|com|tipo)? ?$/.test(t.slice(prev.end,m.index))) {prev.end=m.index+m[0].length; continue} // "balcão da pia" é um móvel só
+    const q=t.slice(0,m.index).match(/(\d+) $/); // "2 aéreos": a quantidade vai junto
+    hits.push({start:q?m.index-q[0].length:m.index,end:m.index+m[0].length});
+  }
+  const parts=hits.length<2?[t]:hits.map((h,i)=>t.slice(i?h.start:0,i+1<hits.length?hits[i+1].start:t.length).replace(/(?: (?:e|mais|com|1|outro|outra|tambem|ao lado|do lado))+ ?$/,""));
+  const moveis=parts.map(p=>parseUm(p.replace(/^ ?(?:quero|queria|preciso de|faz|faca|fazer|monta|montar)? ?(?:1 )?/," ")) || []).flat().slice(0,12);
+  if(!moveis.length) return null;
+  const falt=moveis.filter(m=>m._falt.length).map(m=>(moveis.length>1?m.nome+": ":"")+m._falt.join(", "));
+  moveis.forEach(m=>delete m._falt);
+  return {moveis,duvidas:falt.length?"Usei a medida comum para o que você não disse ("+falt.join("; ")+" cm).":""};
 }
 async function aiSpec(input,opts){
   if(!H.sample) throw {code:"not_declared"};
@@ -115,32 +150,60 @@ async function showPhoto(){
     };
   });
 }
+// aviso de privacidade do microfone (LGPD): mostrado antes do primeiro uso em cada aparelho
+const VOZ_AVISO_KEY="automarcen-voz-aviso", VOZ_AVISO_VER="1";
+//#if app
+const VOZ_IA="a IA do Google (Gemini), com a sua conta entrada. Conta como um dos seus pedidos de IA do dia";
+//#else
+const VOZ_IA="o Claude, dentro da sua conta do Claude";
+//#endif
+function vozAvisoHtml(){return `<div class="callout" id="spAviso" role="region" aria-labelledby="spAvisoT">
+  <b id="spAvisoT">Antes de usar o microfone</b>
+  <ul class="splist">
+    <li>Quem transforma a sua voz em texto é o próprio navegador. No Chrome e no Android esse serviço é do Google, e o áudio vai para o Google só enquanto você fala. Em outros navegadores, o serviço é de quem fez o navegador.</li>
+    <li>O AutoMarcen não grava nem guarda o áudio. Ele recebe só o texto, que aparece na caixa para você conferir e corrigir.</li>
+    <li>O texto é entendido no próprio aparelho. Só quando a frase é complicada demais, o texto (nunca o áudio) vai para ${VOZ_IA}.</li>
+    <li>Não fale dados pessoais, como nome, telefone ou endereço do cliente. Para montar o móvel bastam o tipo, as medidas, as portas e as gavetas.</li>
+  </ul>
+  <div class="row" style="justify-content:flex-start"><button class="btn" type="button" data-avno>Prefiro escrever</button><button class="btn pri" type="button" data-avok>Entendi, usar o microfone</button></div>
+</div>`}
 function showVoice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   specDlg("Falar ou escrever",`<p>Diga ou escreva o móvel, por exemplo: <i>“balcão de 147 por 60 com duas portas e três gavetas”</i> ou <i>“aéreo de 120 por 70 a 150 do chão com duas portas”</i>.</p>
-    <div class="spin"><textarea class="in" id="spTxt" rows="3" placeholder="Descreva o móvel" autofocus></textarea>${SR?`<button class="btn" id="spMic" type="button" aria-label="Falar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Falar</span></button>`:""}</div>
-    <p class="note" id="spMicNote">${SR?"Toque em Falar e fale normalmente. ":""}No celular, o microfone do teclado também funciona.</p>
-    <div id="spRes"></div>
+    <p class="note">Pode falar vários móveis de uma vez: <i>“balcão de 1,80 m com 4 gavetas e 2 portas e um aéreo de 1,80 com 3 portas”</i>.</p>
+    <div id="spAvisoBox"></div>
+    <div class="spin"><label for="spTxt" class="sr">Descrição do móvel</label><textarea class="in" id="spTxt" rows="3" placeholder="Descreva o móvel" autofocus></textarea>${SR?`<button class="btn" id="spMic" type="button" aria-label="Falar" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Falar</span></button>`:""}</div>
+    <p class="note" id="spMicNote" aria-live="polite">${SR?"Toque em Falar e fale normalmente. ":""}No celular, o microfone do teclado também funciona. Frases simples são entendidas no aparelho, sem internet.</p>
+    <div id="spRes" aria-live="polite"></div>
     <div class="row"><button class="btn ghost" data-x>Fechar</button><button class="btn pri" data-go2>Montar móvel</button></div>`,el=>{
     $("[data-x]",el).onclick=()=>{try{rec&&rec.abort()}catch(_){} closeDlg()};
     let rec=null;
+    const avisoOk=()=>{try{return localStorage.getItem(VOZ_AVISO_KEY)===VOZ_AVISO_VER}catch(_){return false}};
+    const pedirAviso=then=>{
+      const box=$("#spAvisoBox",el); box.innerHTML=vozAvisoHtml();
+      $("[data-avno]",box).onclick=()=>{box.innerHTML=""; $("#spTxt",el).focus()};
+      $("[data-avok]",box).onclick=()=>{try{localStorage.setItem(VOZ_AVISO_KEY,VOZ_AVISO_VER)}catch(_){} box.innerHTML=""; then()};
+      $("[data-avok]",box).focus();
+    };
     if(SR) $("#spMic",el).onclick=()=>{
       if(rec){try{rec.stop()}catch(_){} return}
+      if(!avisoOk()) return pedirAviso(()=>$("#spMic",el).click());
       try{rec=new SR(); rec.lang="pt-BR"; rec.interimResults=true; rec.maxAlternatives=1}catch(_){rec=null; return}
       const ta=$("#spTxt",el), base=ta.value?ta.value+" ":"", mic=$("#spMic",el);
-      mic.classList.add("on"); $("span",mic).textContent="Ouvindo…";
+      mic.classList.add("on"); mic.setAttribute("aria-pressed","true"); mic.setAttribute("aria-label","Parar de ouvir"); $("span",mic).textContent="Ouvindo…"; $("#spMicNote",el).textContent="Ouvindo. Fale o móvel e toque de novo para parar.";
       rec.onresult=e=>{let s=""; for(const r of e.results) s+=r[0].transcript; ta.value=base+s};
       rec.onerror=e=>{ $("#spMicNote",el).textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"O microfone não foi liberado nesta tela. Use o microfone do teclado do celular ou escreva.":e.error==="no-speech"?"Não ouvi nada. Toque em Falar e tente de novo.":"O ditado não funcionou aqui. Use o microfone do teclado ou escreva." };
-      rec.onend=()=>{rec=null; mic.classList.remove("on"); $("span",mic).textContent="Falar"; if($("#spTxt",el).value.trim()) go()};
+      rec.onend=()=>{rec=null; mic.classList.remove("on"); mic.setAttribute("aria-pressed","false"); mic.setAttribute("aria-label","Falar"); $("span",mic).textContent="Falar"; if($("#spTxt",el).value.trim()) go()};
       try{rec.start()}catch(_){rec=null; mic.classList.remove("on")}
     };
     const go=async()=>{
       const txt=$("#spTxt",el).value.trim(); if(!txt) return;
-      const loc=parseSpeech(txt), r=$("#spRes",el), nt=txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""), kinds=(nt.match(/\b(balcao|aereo|armario|gaveteiro|roupeiro|estante|comoda|escrivaninha|guarda roupa|torre|painel|rack)\b/g)||[]).length, simple=loc&&loc.moveis[0].largura&&kinds<=1&&!/;/.test(nt);
+      // primeiro o interpretador do aparelho (grátis, sem internet); a IA só entra se ele não entender tudo
+      const loc=parseSpeech(txt), r=$("#spRes",el), nt=normFala(txt), outros=/\b(torre|painel|rack|bancada|sapateira|cabeceira|nicho de parede|ilha|cristaleira|bar|prateleira)\b/.test(nt), simple=!!(loc&&loc.moveis.every(m=>m.largura)&&!outros);
 //#if app
-      if(simple||!FB.user||!online()){ if(loc) specResult(el,loc,!simple&&!online()?"Entendido no aparelho. Para frases com vários móveis, use com internet.":!simple&&!FB.user?"Entendido no aparelho. Se tiver mais de um móvel, descreva um de cada vez, ou entre na conta para a IA entender a frase toda.":""); else specResult(el,{moveis:[]}); return }
+      if(simple||!FB.user||!online()){ if(loc) specResult(el,loc,!simple&&!online()?"Entendido no aparelho. Se faltou algo, descreva um móvel de cada vez ou use com internet.":!simple&&!FB.user?"Entendido no aparelho. Se faltou algo, descreva um móvel de cada vez, ou entre na conta para a IA entender a frase toda.":""); else specResult(el,{moveis:[]}); return }
 //#else
-      if(simple||!H.sample||!online()){ if(loc) specResult(el,loc,!simple&&(!H.sample||!online())?"Entendido no aparelho. Para frases com vários móveis, use com internet.":""); else specResult(el,{moveis:[]}); return }
+      if(simple||!H.sample||!online()){ if(loc) specResult(el,loc,!simple&&(!H.sample||!online())?"Entendido no aparelho. Se faltou algo, descreva um móvel de cada vez ou use com internet.":""); else specResult(el,{moveis:[]}); return }
 //#endif
       r.innerHTML=`<p class="note">Montando…</p>`;
       try{const spec=await aiSpec(`Um marceneiro descreveu um ou mais móveis falando (pode ter erros de ditado):\n"""${txt.slice(0,1500)}"""\nMonte os móveis.\n${SPEC_FORMAT}${specExemplos()}`,{modelTier:"quick"}); specResult(el,spec)}
