@@ -129,6 +129,14 @@ function quote(){
   const mat=lines.reduce((a,l)=>a+l.v,0), labor=+B.labor||0, inst=+B.install||0, base=mat+labor+inst, margin=base*(+B.margin||0)/100;
   return {A,pc,lines,missing,mat,labor,inst,base,margin,total:base+margin};
 }
+/* horas de produção estimadas: corte, fita e furação por peça + montagem por móvel, porta, gaveta e folha de correr.
+   É um ponto de partida; o marceneiro ajusta ao ritmo da oficina dele. */
+const HORAS_MIN={peca:6,movel:40,porta:15,gaveta:25,correr:30};
+function prodHours(A){
+  const pecas=A.parts.reduce((a,p)=>a+(+p.q||0),0), portas=A.holes.filter(h=>h.kind==="hinge").length;
+  const min=pecas*HORAS_MIN.peca+A.mods.length*HORAS_MIN.movel+portas*HORAS_MIN.porta+A.hw.slide*HORAS_MIN.gaveta+A.hw.track*HORAS_MIN.correr;
+  return {h:Math.max(.5,Math.round(min/30)/2),pecas,portas,gavetas:A.hw.slide,correr:A.hw.track,mods:A.mods.length};
+}
 /* preços em branco: avisa antes de mandar um total incompleto para o cliente */
 function missingText(Q){return Q.missing.map(l=>l.k.startsWith("m:")?"chapa "+l.l:l.l.toLowerCase()).join(", ")}
 function checkPrices(Q,what){
@@ -178,14 +186,23 @@ function renderQuote(){
         <label class="f"><span class="lb">Porta de correr (kit por folha)</span>${money("track",B.track)}</label>
         <label class="f"><span class="lb">Perfil puxador (por metro)</span>${money("perfil",B.perfil)}</label>
         <label class="f"><span class="lb">Fecho toque (unidade)</span>${money("push",B.push)}</label></div></div>
-      <div class="card"><h2>Serviço e margem</h2><div class="r3">
+      <div class="card"><h2>Serviço e margem</h2><div id="qHoras"></div><div class="r3">
         <label class="f"><span class="lb">Mão de obra</span>${money("labor",B.labor)}</label>
         <label class="f"><span class="lb">Instalação e frete</span>${money("install",B.install)}</label>
         <label class="f"><span class="lb">Margem</span><div class="unit"><input class="in n" data-q="margin" value="${B.margin}" inputmode="decimal"><em>%</em></div></label></div></div>
     </div>
     <div class="card sticky" id="qSum"></div>
   </div>`;
-  renderQSum();
+  renderQSum(); renderHoras(quote());
+}
+function renderHoras(Q){
+  const el=$("#qHoras"); if(!el) return; if(!Q.A.hasParts){el.innerHTML=""; return}
+  const E=prodHours(Q.A), B=P.budget, rate=+B.hourRate||0, val=Math.round(E.h*rate);
+  el.innerHTML=`<div class="horas"><p><b>Tempo de produção estimado: ${num(E.h,1)} h</b></p>
+    <p class="note">Conta ${E.pecas} peça${E.pecas>1?"s":""} (corte, fita e furação), ${E.mods} móve${E.mods>1?"is":"l"} para montar${E.portas?`, ${E.portas} porta${E.portas>1?"s":""}`:""}${E.gavetas?`, ${E.gavetas} gaveta${E.gavetas>1?"s":""}`:""}${E.correr?`, ${E.correr} folha${E.correr>1?"s":""} de correr`:""}. É uma estimativa: ajuste ao ritmo da sua oficina.</p>
+    <div class="row" style="align-items:flex-end"><label class="f" style="flex:1;min-width:140px"><span class="lb">Valor da sua hora</span>${money("hourRate",B.hourRate)}</label>
+    <button class="btn" data-qa="horas" ${rate?"":"disabled"} aria-describedby="hNote">Usar na mão de obra${rate?` (${brl(val)})`:""}</button></div>
+    <span class="note" id="hNote">${rate?`${num(E.h,1)} h × ${brl(rate)} = ${brl(val)}`:"Digite quanto vale a sua hora para calcular a mão de obra."}</span></div>`;
 }
 function renderQSum(){
   const Q=quote(), el=$("#qSum"); if(!el) return;
@@ -209,10 +226,21 @@ $("#quoteWrap").addEventListener("input",e=>{
   else if(d.m){ const m=P.mat[d.m]; if(d.mk==="name") m.name=e.target.value; else {const v=parseN(e.target.value); if(isFinite(v)) m[d.mk]=v; else if(d.mk==="price"&&!e.target.value.trim()) m.price=0; if(d.mk==="t"){touch(); dirty3D=true}} }
   else return;
   if(d.mk==="price") rememberPrice("m:"+d.m,P.mat[d.m].price);
-  else if(d.q&&["edge","hinge","slide","pull","rod","rodSup","track","perfil","push"].includes(d.q)) rememberPrice(d.q,B[d.q]);
-  save(); renderQSum();
+  else if(d.q&&["edge","hinge","slide","pull","rod","rodSup","track","perfil","push","hourRate"].includes(d.q)) rememberPrice(d.q,B[d.q]);
+  save(); renderQSum(); if(d.q==="hourRate") refreshHoras();
 });
-$("#quoteWrap").addEventListener("click",e=>{const a=e.target.closest("[data-qa]")?.dataset.qa; if(a==="pdf") exportPDF(); if(a==="copy") copySummary(); if(a==="client") sendClient(); const st=e.target.closest("[data-st]"); if(st) setStatus(st.dataset.st)});
+/* atualiza só o botão e a conta das horas, sem redesenhar o campo onde a pessoa está digitando */
+function refreshHoras(){
+  const Q=quote(), E=prodHours(Q.A), rate=+P.budget.hourRate||0, val=Math.round(E.h*rate), b=$("#quoteWrap [data-qa=horas]"), n=$("#hNote");
+  if(b){b.disabled=!rate; b.textContent="Usar na mão de obra"+(rate?` (${brl(val)})`:"")}
+  if(n) n.textContent=rate?`${num(E.h,1)} h × ${brl(rate)} = ${brl(val)}`:"Digite quanto vale a sua hora para calcular a mão de obra.";
+}
+function useHoras(){
+  const E=prodHours(quote().A), rate=+P.budget.hourRate||0; if(!rate) return;
+  P.budget.labor=Math.round(E.h*rate); save();
+  const i=$("#quoteWrap [data-q=labor]"); if(i) i.value=P.budget.labor; renderQSum(); toast(`Mão de obra: ${brl(P.budget.labor)} (${num(E.h,1)} h)`);
+}
+$("#quoteWrap").addEventListener("click",e=>{const a=e.target.closest("[data-qa]")?.dataset.qa; if(a==="horas") useHoras(); if(a==="pdf") exportPDF(); if(a==="copy") copySummary(); if(a==="client") sendClient(); const st=e.target.closest("[data-st]"); if(st) setStatus(st.dataset.st)});
 function summaryText(){
   const Q=quote(), B=P.budget;
   return [`*Orçamento: ${P.name}*`,B.client?`Cliente: ${B.client}`:"",`Data: ${new Date().toLocaleDateString("pt-BR")}`,"",

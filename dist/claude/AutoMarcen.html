@@ -177,6 +177,11 @@ textarea.in{resize:vertical;min-height:60px}
 .empty h3{margin:0;font-size:calc(17px*var(--fs,1))}
 .empty p{margin:0;color:var(--muted)}
 
+
+#v-3d .float .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.luz3d{align-items:center;background:var(--surface);border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:4px 4px 4px 10px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.luz3d .lb{font-size:calc(12px*var(--fs,1));font-weight:600;color:var(--muted)}
+.luz3d .seg{min-width:250px}
 /* páginas */
 .page{height:100%;overflow:auto;padding-inline:16px;padding-block:20px 48px;-webkit-user-select:text;user-select:text}
 .wrap{max-width:1120px;margin:0 auto;display:grid;gap:18px}
@@ -228,6 +233,7 @@ td.code{font:600 calc(12px*var(--fs,1)) var(--mono)}
 @media (max-width:600px){.mrow{grid-template-columns:1fr 1fr!important}.mrow>:first-child{grid-column:1/-1}}
 .badge{display:inline-block;font-size:calc(11px*var(--fs,1));font-weight:600;color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);padding:2px 8px;border-radius:999px}
 
+.horas{display:grid;gap:6px;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}.horas p{margin:0}
 /* folhas modais */
 .scrim{position:fixed;inset:0;background:rgba(10,12,16,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 @media (min-width:700px){.scrim{align-items:center}}
@@ -257,7 +263,7 @@ td.code{font:600 calc(12px*var(--fs,1)) var(--mono)}
 @media (max-width:1100px){.savest:not([data-s="warn"]):not([data-s="err"]) span{display:none}.savest:not([data-s="warn"]):not([data-s="err"]){padding:0 8px}}
 #iForm{display:grid;gap:12px}
 .dlg .act{position:sticky;bottom:0;background:var(--surface);padding-top:10px;box-shadow:0 -12px 12px -12px rgba(0,0,0,.18);z-index:2}
-.banner3d{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 24px)}
+.banner3d{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 24px)}
 .banner3d p{margin:0;font-size:calc(13px*var(--fs,1));max-width:52ch}
 .introw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px 23px;flex-wrap:wrap}
 .introw .note{min-width:0}
@@ -437,6 +443,12 @@ textarea.code{font:calc(12px*var(--fs,1))/1.45 var(--mono);min-height:150px;word
         </div>
         <div class="float" style="top:12px;right:12px">
           <button class="btn sm pri" id="bOpen">Abrir portas e gavetas</button>
+          <button class="btn sm" id="bExpl" aria-pressed="false" title="Separa as peças para ver como o móvel é montado">Vista explodida</button>
+          <button class="btn sm" id="bXray" aria-pressed="false" title="Deixa as chapas transparentes e mostra dobradiças e corrediças">Raio-X</button>
+        </div>
+        <div class="float luz3d" style="bottom:12px;left:12px" role="group" aria-label="Luz do ambiente">
+          <span class="lb">Luz</span>
+          <div class="seg"><button data-luz="normal" aria-pressed="true">Normal</button><button data-luz="manha" aria-pressed="false">Manhã</button><button data-luz="tarde" aria-pressed="false">Tarde</button><button data-luz="noite" aria-pressed="false">Noite</button></div>
         </div>
         <div class="empty" id="e3d" hidden><div id="e3dBody"></div></div>
         <div class="banner3d" id="b3d" hidden><p>As linhas do desenho aparecem na parede. Para virar móvel com portas e gavetas, use <b>Gerar móvel</b>.</p><button class="btn pri sm" data-go="conv">Gerar do desenho</button></div>
@@ -2570,6 +2582,14 @@ function quote(){
   const mat=lines.reduce((a,l)=>a+l.v,0), labor=+B.labor||0, inst=+B.install||0, base=mat+labor+inst, margin=base*(+B.margin||0)/100;
   return {A,pc,lines,missing,mat,labor,inst,base,margin,total:base+margin};
 }
+/* horas de produção estimadas: corte, fita e furação por peça + montagem por móvel, porta, gaveta e folha de correr.
+   É um ponto de partida; o marceneiro ajusta ao ritmo da oficina dele. */
+const HORAS_MIN={peca:6,movel:40,porta:15,gaveta:25,correr:30};
+function prodHours(A){
+  const pecas=A.parts.reduce((a,p)=>a+(+p.q||0),0), portas=A.holes.filter(h=>h.kind==="hinge").length;
+  const min=pecas*HORAS_MIN.peca+A.mods.length*HORAS_MIN.movel+portas*HORAS_MIN.porta+A.hw.slide*HORAS_MIN.gaveta+A.hw.track*HORAS_MIN.correr;
+  return {h:Math.max(.5,Math.round(min/30)/2),pecas,portas,gavetas:A.hw.slide,correr:A.hw.track,mods:A.mods.length};
+}
 /* preços em branco: avisa antes de mandar um total incompleto para o cliente */
 function missingText(Q){return Q.missing.map(l=>l.k.startsWith("m:")?"chapa "+l.l:l.l.toLowerCase()).join(", ")}
 function checkPrices(Q,what){
@@ -2619,14 +2639,23 @@ function renderQuote(){
         <label class="f"><span class="lb">Porta de correr (kit por folha)</span>${money("track",B.track)}</label>
         <label class="f"><span class="lb">Perfil puxador (por metro)</span>${money("perfil",B.perfil)}</label>
         <label class="f"><span class="lb">Fecho toque (unidade)</span>${money("push",B.push)}</label></div></div>
-      <div class="card"><h2>Serviço e margem</h2><div class="r3">
+      <div class="card"><h2>Serviço e margem</h2><div id="qHoras"></div><div class="r3">
         <label class="f"><span class="lb">Mão de obra</span>${money("labor",B.labor)}</label>
         <label class="f"><span class="lb">Instalação e frete</span>${money("install",B.install)}</label>
         <label class="f"><span class="lb">Margem</span><div class="unit"><input class="in n" data-q="margin" value="${B.margin}" inputmode="decimal"><em>%</em></div></label></div></div>
     </div>
     <div class="card sticky" id="qSum"></div>
   </div>`;
-  renderQSum();
+  renderQSum(); renderHoras(quote());
+}
+function renderHoras(Q){
+  const el=$("#qHoras"); if(!el) return; if(!Q.A.hasParts){el.innerHTML=""; return}
+  const E=prodHours(Q.A), B=P.budget, rate=+B.hourRate||0, val=Math.round(E.h*rate);
+  el.innerHTML=`<div class="horas"><p><b>Tempo de produção estimado: ${num(E.h,1)} h</b></p>
+    <p class="note">Conta ${E.pecas} peça${E.pecas>1?"s":""} (corte, fita e furação), ${E.mods} móve${E.mods>1?"is":"l"} para montar${E.portas?`, ${E.portas} porta${E.portas>1?"s":""}`:""}${E.gavetas?`, ${E.gavetas} gaveta${E.gavetas>1?"s":""}`:""}${E.correr?`, ${E.correr} folha${E.correr>1?"s":""} de correr`:""}. É uma estimativa: ajuste ao ritmo da sua oficina.</p>
+    <div class="row" style="align-items:flex-end"><label class="f" style="flex:1;min-width:140px"><span class="lb">Valor da sua hora</span>${money("hourRate",B.hourRate)}</label>
+    <button class="btn" data-qa="horas" ${rate?"":"disabled"} aria-describedby="hNote">Usar na mão de obra${rate?` (${brl(val)})`:""}</button></div>
+    <span class="note" id="hNote">${rate?`${num(E.h,1)} h × ${brl(rate)} = ${brl(val)}`:"Digite quanto vale a sua hora para calcular a mão de obra."}</span></div>`;
 }
 function renderQSum(){
   const Q=quote(), el=$("#qSum"); if(!el) return;
@@ -2650,10 +2679,21 @@ $("#quoteWrap").addEventListener("input",e=>{
   else if(d.m){ const m=P.mat[d.m]; if(d.mk==="name") m.name=e.target.value; else {const v=parseN(e.target.value); if(isFinite(v)) m[d.mk]=v; else if(d.mk==="price"&&!e.target.value.trim()) m.price=0; if(d.mk==="t"){touch(); dirty3D=true}} }
   else return;
   if(d.mk==="price") rememberPrice("m:"+d.m,P.mat[d.m].price);
-  else if(d.q&&["edge","hinge","slide","pull","rod","rodSup","track","perfil","push"].includes(d.q)) rememberPrice(d.q,B[d.q]);
-  save(); renderQSum();
+  else if(d.q&&["edge","hinge","slide","pull","rod","rodSup","track","perfil","push","hourRate"].includes(d.q)) rememberPrice(d.q,B[d.q]);
+  save(); renderQSum(); if(d.q==="hourRate") refreshHoras();
 });
-$("#quoteWrap").addEventListener("click",e=>{const a=e.target.closest("[data-qa]")?.dataset.qa; if(a==="pdf") exportPDF(); if(a==="copy") copySummary(); if(a==="client") sendClient(); const st=e.target.closest("[data-st]"); if(st) setStatus(st.dataset.st)});
+/* atualiza só o botão e a conta das horas, sem redesenhar o campo onde a pessoa está digitando */
+function refreshHoras(){
+  const Q=quote(), E=prodHours(Q.A), rate=+P.budget.hourRate||0, val=Math.round(E.h*rate), b=$("#quoteWrap [data-qa=horas]"), n=$("#hNote");
+  if(b){b.disabled=!rate; b.textContent="Usar na mão de obra"+(rate?` (${brl(val)})`:"")}
+  if(n) n.textContent=rate?`${num(E.h,1)} h × ${brl(rate)} = ${brl(val)}`:"Digite quanto vale a sua hora para calcular a mão de obra.";
+}
+function useHoras(){
+  const E=prodHours(quote().A), rate=+P.budget.hourRate||0; if(!rate) return;
+  P.budget.labor=Math.round(E.h*rate); save();
+  const i=$("#quoteWrap [data-q=labor]"); if(i) i.value=P.budget.labor; renderQSum(); toast(`Mão de obra: ${brl(P.budget.labor)} (${num(E.h,1)} h)`);
+}
+$("#quoteWrap").addEventListener("click",e=>{const a=e.target.closest("[data-qa]")?.dataset.qa; if(a==="horas") useHoras(); if(a==="pdf") exportPDF(); if(a==="copy") copySummary(); if(a==="client") sendClient(); const st=e.target.closest("[data-st]"); if(st) setStatus(st.dataset.st)});
 function summaryText(){
   const Q=quote(), B=P.budget;
   return [`*Orçamento: ${P.name}*`,B.client?`Cliente: ${B.client}`:"",`Data: ${new Date().toLocaleDateString("pt-BR")}`,"",
@@ -2677,42 +2717,65 @@ function waLink(kind){
 function setStatus(st){P.budget.status=st; P.budget.statusAt=Date.now(); save(); renderQuote()}
 function sceneData(){
   const out=[];
-  for(const m of P.items.filter(i=>i.t==="mod"&&visible(i))){
-    const g=modGeom(m), ox=m.x, oy=-(m.y+m.H), fb=(FIN[m.fb]||FIN[0])[1], ff=(FIN[m.ff]||FIN[0])[1];
+  P.items.filter(i=>i.t==="mod"&&visible(i)).forEach((m,mi)=>{
+    const g=modGeom(m), ox=m.x, oy=-(m.y+m.H);
     for(const b of g.boxes){
-      const hex=b.kind==="front"?ff:b.kind==="back"?"#d9d4cb":b.kind==="groove"?"#1f1d1b":b.kind==="metal"||b.kind==="rod"?"#a9adb3":fb;
+      const hex=b.kind==="front"?"f"+mi:b.kind==="back"?"#d9d4cb":b.kind==="groove"?"#1f1d1b":b.kind==="metal"||b.kind==="rod"?"#a9adb3":"b"+mi;
       const r=[+(ox+b.x/10).toFixed(2),+(oy+b.y/10).toFixed(2),+(b.z/10).toFixed(2),+(b.w/10).toFixed(2),+(b.h/10).toFixed(2),+(b.d/10).toFixed(2),hex,b.kind==="metal"||b.kind==="rod"?1:0];
       if(b.door) r.push("d"+m.id+b.door.id,+(ox+b.door.hx/10).toFixed(2),b.door.sign,+(g.D/10).toFixed(2));
       else if(b.drawer) r.push("g"+m.id+b.drawer,+(b.out/10).toFixed(2));
       else if(b.slide) r.push("s"+m.id+b.slide.id,+(b.slide.dx/10).toFixed(2));
       out.push(r);
     }
-  }
+  });
   return out;
 }
 function clientHTML(){
-  const Q=quote(), B=P.budget, data=JSON.stringify(sceneData()), ok=waLink("ok"), adj=waLink("adj");
+  const Q=quote(), B=P.budget, ok=waLink("ok"), adj=waLink("adj");
+  const data=JSON.stringify({r:sceneData(),m:Q.A.mods.map(m=>({n:m.name,b:+m.fb||0,f:+m.ff||0})),c:FIN.map(f=>[f[0],f[1]]),
+    ok:ok?decodeURIComponent(ok.split("text=")[1]||""):"",adj:adj?decodeURIComponent(adj.split("text=")[1]||""):"",wa:waNum()});
   const mods=Q.A.mods.map(m=>`<li><b>${esc(m.name)}</b> ${fmtL(m.W)} × ${fmtL(m.H)} × ${fmtL(m.D)} ${P.unit} · ${esc(FIN[m.fb]?.[0])} / ${esc(FIN[m.ff]?.[0])}</li>`).join("");
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(P.name)} · orçamento</title>
-<style>body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#15181c}header{padding:14px 16px;background:#fff;border-bottom:1px solid #e3e5e9}h1{margin:0;font-size:18px}p{margin:4px 0;color:#646a74}#v{height:58vh;min-height:300px;position:relative;background:#eef0f3}#v canvas{width:100%;height:100%;display:block;touch-action:none}#tg{position:absolute;right:10px;top:10px}main{padding:14px 16px;display:grid;gap:12px;max-width:720px;margin:auto}.card{background:#fff;border:1px solid #e3e5e9;border-radius:14px;padding:14px}.tot{font-size:22px;font-weight:700;color:#c24806}ul{margin:6px 0;padding-left:18px}a.b,button.b{display:block;text-align:center;padding:13px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid #cdd1d8;background:#fff;color:#15181c;font-size:15px}a.ok{background:#16a34a;border-color:#16a34a;color:#fff}.row{display:grid;gap:8px;grid-template-columns:1fr 1fr}#msg{text-align:center;color:#646a74}</style></head><body>
+<style>body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#15181c}header{padding:14px 16px;background:#fff;border-bottom:1px solid #e3e5e9}h1{margin:0;font-size:18px}p{margin:4px 0;color:#646a74}#v{height:58vh;min-height:300px;position:relative;background:#eef0f3}#v canvas{width:100%;height:100%;display:block;touch-action:none}#tg{position:absolute;right:10px;top:10px}#luz{position:absolute;left:10px;top:10px;display:flex;gap:4px}#luz .b{padding:7px 10px;font-size:13px}#luz .b[aria-pressed=true],.sw button[aria-pressed=true]{outline:3px solid #15181c;outline-offset:1px}.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.sw button{width:40px;height:40px;border-radius:50%;border:1px solid #9aa0a8;cursor:pointer;padding:0}.lb{font-size:13px;font-weight:600;color:#15181c;margin:8px 0 4px;display:block}select{font:inherit;padding:8px;border-radius:10px;border:1px solid #9aa0a8;width:100%;background:#fff;color:#15181c}h2{margin:0 0 4px;font-size:16px}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}main{padding:14px 16px;display:grid;gap:12px;max-width:720px;margin:auto}.card{background:#fff;border:1px solid #e3e5e9;border-radius:14px;padding:14px}.tot{font-size:22px;font-weight:700;color:#c24806}ul{margin:6px 0;padding-left:18px}a.b,button.b{display:block;text-align:center;padding:13px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid #cdd1d8;background:#fff;color:#15181c;font-size:15px}a.ok{background:#16a34a;border-color:#16a34a;color:#fff}.row{display:grid;gap:8px;grid-template-columns:1fr 1fr}#msg{text-align:center;color:#646a74}</style></head><body>
 <header><h1>${esc(P.name)}</h1><p>${B.client?"Para "+esc(B.client)+" · ":""}${new Date().toLocaleDateString("pt-BR")}</p></header>
-<div id="v"><canvas id="c"></canvas><button class="b" id="tg" style="padding:8px 12px">Abrir portas</button><p id="msg" style="position:absolute;inset:auto 0 10px;margin:0">Arraste para girar · dois dedos para aproximar</p></div>
-<main><div class="card"><p>Valor total</p><div class="tot">${brl(Q.total)}</div><ul>${mods}</ul>${B.notes?`<p>${esc(B.notes)}</p>`:""}</div>
-${ok?`<div class="row"><a class="b ok" href="${esc(ok)}">Aprovar</a><a class="b" href="${esc(adj)}">Pedir ajuste</a></div><p style="text-align:center;font-size:13px">Os botões abrem o WhatsApp com a mensagem pronta.</p>`:""}</main>
+<div id="v"><canvas id="c" aria-label="Móvel em 3D"></canvas><button class="b" id="tg" style="padding:8px 12px">Abrir portas</button><div id="luz" role="group" aria-label="Luz do ambiente"><button class="b" data-l="dia" aria-pressed="true">Dia</button><button class="b" data-l="tarde" aria-pressed="false">Tarde</button><button class="b" data-l="noite" aria-pressed="false">Noite</button></div><p id="msg" style="position:absolute;inset:auto 0 10px;margin:0">Arraste para girar · dois dedos para aproximar</p></div>
+<main><div class="card"><p>Valor total</p><div class="tot">${brl(Q.total)}</div><ul id="ml">${mods}</ul>${B.notes?`<p>${esc(B.notes)}</p>`:""}</div>
+<div class="card" id="cores"><h2>Teste as cores</h2><p>Toque numa cor para ver como fica. As medidas não mudam.</p>
+<label class="lb" for="sm">Móvel</label><select id="sm"></select>
+<p class="lb" id="lbB">Caixa (corpo do móvel)</p><div class="sw" id="swB" role="group" aria-labelledby="lbB"></div>
+<p class="lb" id="lbF">Portas e frentes</p><div class="sw" id="swF" role="group" aria-labelledby="lbF"></div>
+<p id="pick" aria-live="polite"></p><button class="b" id="rst" type="button">Voltar às cores do projeto</button>
+<p style="font-size:13px">As cores na tela são aproximadas e mudam com a tela e a luz. Uma cor diferente pode mudar o valor: o marceneiro confirma antes de fechar.</p></div>
+${ok?`<div class="row"><a class="b ok" id="aOk" href="${esc(ok)}">Aprovar</a><a class="b" id="aAdj" href="${esc(adj)}">Pedir ajuste</a></div><p style="text-align:center;font-size:13px">Os botões abrem o WhatsApp com a mensagem pronta.</p>`:""}</main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>
-<script>const D=${data.replace(/</g,"\\u003c")};
+<script>const P0=${data.replace(/</g,"\\u003c")},D=P0.r,CS=P0.m.map(m=>({b:m.b,f:m.f}));
 (function(){if(!window.THREE){document.getElementById("msg").textContent="Abra com internet para ver o 3D.";return}
 const cv=document.getElementById("c"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;
 const S=new THREE.Scene();S.background=new THREE.Color(0xeef0f3);const C=new THREE.PerspectiveCamera(32,1,1,5000),O=new THREE.OrbitControls(C,cv);O.enableDamping=true;O.maxPolarAngle=Math.PI*.495;
-S.add(new THREE.HemisphereLight(0xffffff,0x8d8577,.75));const L=new THREE.DirectionalLight(0xffffff,.8);L.position.set(-160,320,260);S.add(L);
+const HL=new THREE.HemisphereLight(0xffffff,0x8d8577,.75);S.add(HL);const L=new THREE.DirectionalLight(0xffffff,.8);L.position.set(-160,320,260);S.add(L);const LP=new THREE.PointLight(0xffc27a,0,0,2);S.add(LP);
 const G=new THREE.Group();S.add(G);const grp={},anim=[],mc={};
-for(const r of D){const[x,y,z,w,h,d,hex,met,key,a,b,c]=r;const k=hex+met;const mt=mc[k]||(mc[k]=new THREE.MeshStandardMaterial(met?{color:0xa9adb3,metalness:.85,roughness:.3}:{color:new THREE.Color(hex).convertSRGBToLinear(),roughness:.6}));
+for(const r of D){const[x,y,z,w,h,d,hex,met,key,a,b,c]=r;const k=hex+met,role=/^[bf]\\d/.test(hex);const mt=mc[k]||(mc[k]=new THREE.MeshStandardMaterial(met?{color:0xa9adb3,metalness:.85,roughness:.3}:{color:new THREE.Color(role?P0.c[CS[+hex.slice(1)][hex[0]]][1]:hex).convertSRGBToLinear(),roughness:hex[0]==="f"?.5:.6}));
 const ms=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.05,w),Math.max(.05,h),Math.max(.05,d)),mt);if(!met)ms.add(new THREE.LineSegments(new THREE.EdgesGeometry(ms.geometry),new THREE.LineBasicMaterial({color:0,transparent:true,opacity:.18})));
 let p=G,px=0,pz=0;if(key){if(!grp[key]){const g=new THREE.Group();G.add(g);grp[key]=g;if(key[0]==="d"){g.position.set(a,0,c);anim.push([g,"r",b])}else if(key[0]==="g")anim.push([g,"z",a]);else anim.push([g,"x",a])}p=grp[key];if(key[0]==="d"){px=a;pz=c}}
 ms.position.set(x+w/2-px,y+h/2,z+d/2-pz);p.add(ms)}
 const bx=new THREE.Box3().setFromObject(G),ce=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3());
 function fit(){const r=cv.getBoundingClientRect();R.setSize(r.width,r.height,false);C.aspect=r.width/r.height;C.updateProjectionMatrix();const vt=Math.tan(C.fov*Math.PI/360),dd=Math.max((sz.y+sz.z*.5)*1.2/(2*vt),Math.hypot(sz.x,sz.z)*1.15/(2*vt*C.aspect));const dir=new THREE.Vector3(-.5,.4,1).normalize();C.position.copy(ce).addScaledVector(dir,dd+sz.z/2);O.target.copy(ce);C.far=dd*10;C.updateProjectionMatrix()}
-fit();addEventListener("resize",fit);let open=0,v=0;document.getElementById("tg").onclick=e=>{open=1-open;e.target.textContent=open?"Fechar portas":"Abrir portas"};
+fit();addEventListener("resize",fit);
+const LZ={dia:[0xffffff,0x8d8577,.75,0xffffff,.8,[-160,320,260],0,0xeef0f3],tarde:[0xffe2c2,0x7a5a40,.55,0xffb36b,1,[320,120,220],0,0xf1dcc4],noite:[0x55637e,0x1c1a18,.3,0x9fb4d9,.1,[-160,320,260],1.3,0x1b2029]};
+document.querySelectorAll("#luz [data-l]").forEach(b=>b.onclick=()=>{const z=LZ[b.dataset.l];HL.color.setHex(z[0]);HL.groundColor.setHex(z[1]);HL.intensity=z[2];L.color.setHex(z[3]);L.intensity=z[4];L.position.set(ce.x+z[5][0],ce.y+z[5][1],ce.z+z[5][2]);LP.intensity=z[6];LP.position.set(ce.x,bx.max.y+50,bx.max.z+Math.max(90,sz.y*.8));S.background.setHex(z[7]);document.querySelectorAll("#luz [data-l]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+const sm=document.getElementById("sm"),nm=i=>P0.c[i][0];
+sm.innerHTML=(P0.m.length>1?'<option value="-1">Todos os móveis</option>':"")+P0.m.map((m,i)=>'<option value="'+i+'">'+m.n.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])+'</option>').join("");
+function sel(){const v=+sm.value;return v<0?P0.m.map((_,i)=>i):[v]}
+function paint(){for(const k in mc){if(!/^[bf]\\d/.test(k))continue;const i=+k.slice(1,-1);mc[k].color.set(P0.c[CS[i][k[0]]][1]).convertSRGBToLinear()}
+ const ix=sel();for(const r of ["b","f"]){const cur=CS[ix[0]][r];document.querySelectorAll("#sw"+r.toUpperCase()+" button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.c===cur&&ix.every(i=>CS[i][r]===cur))))}
+ const ch=CS.map((c,i)=>c.b!==P0.m[i].b||c.f!==P0.m[i].f?P0.m[i].n+": caixa "+nm(c.b)+", frentes "+nm(c.f):"").filter(Boolean);
+ document.getElementById("pick").textContent=ch.length?"Cores escolhidas: "+ch.join("; "):"";
+ const extra=ch.length?"\\nCores que escolhi: "+ch.join("; ")+".":"",a=document.getElementById("aOk"),j=document.getElementById("aAdj");
+ if(a)a.href="https://wa.me/"+P0.wa+"?text="+encodeURIComponent(P0.ok+extra);if(j)j.href="https://wa.me/"+P0.wa+"?text="+encodeURIComponent(P0.adj+extra)}
+for(const r of ["b","f"]){const w=document.getElementById("sw"+r.toUpperCase());w.innerHTML=P0.c.map((c,i)=>'<button type="button" data-c="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" title="'+c[0]+'"></button>').join("");
+ w.onclick=e=>{const b=e.target.closest("button");if(!b)return;for(const i of sel())CS[i][r]=+b.dataset.c;paint()}}
+sm.onchange=paint;document.getElementById("rst").onclick=()=>{P0.m.forEach((m,i)=>{CS[i].b=m.b;CS[i].f=m.f});paint()};paint();
+let open=0,v=0;document.getElementById("tg").onclick=e=>{open=1-open;e.target.textContent=open?"Fechar portas":"Abrir portas"};
 (function t(){v+=(open-v)*.12;for(const[g,k,a]of anim){if(k==="r")g.rotation.y=-a*v*1.75;else g.position[k]=v*a}O.update();R.render(S,C);requestAnimationFrame(t)})()})();<\/script></body></html>`;
 }
 async function sendClient(){
@@ -2879,6 +2942,7 @@ async function orgExport(){
 }
 /* ===================== 3D ===================== */
 let T=null, dirty3D=true, open3D=false, openV=0, loop3D=false, need3D=true;
+let expl3D=false, explV=0, xray3D=false, luz3D="normal";
 function init3D(){
   if(T) return T; if(!window.THREE) return null;
   const canvas=$("#c3d");
@@ -2887,14 +2951,15 @@ function init3D(){
   renderer.outputEncoding=THREE.sRGBEncoding;
   const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(32,1,1,5000);
   const controls=new THREE.OrbitControls(camera,canvas); controls.enableDamping=true; controls.dampingFactor=.12; controls.maxPolarAngle=Math.PI*.495;
-  scene.add(new THREE.HemisphereLight(0xffffff,0x8d8577,.72));
+  const hemi=new THREE.HemisphereLight(0xffffff,0x8d8577,.72); scene.add(hemi);
   const sun=new THREE.DirectionalLight(0xffffff,.78); sun.position.set(-160,320,260); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0004;
   Object.assign(sun.shadow.camera,{left:-400,right:400,top:400,bottom:-400,near:1,far:1200}); scene.add(sun); scene.add(sun.target);
   const fill=new THREE.DirectionalLight(0xffffff,.25); fill.position.set(200,120,180); scene.add(fill);
+  const lamp=new THREE.PointLight(0xffc27a,0,0,2); scene.add(lamp); // luminária da noite
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.16})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
   const wall=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.08})); wall.position.z=-.5; wall.receiveShadow=true; scene.add(wall);
   const group=new THREE.Group(); scene.add(group);
-  T={renderer,scene,camera,controls,group,doors:[],drawers:[],sun};
+  T={renderer,scene,camera,controls,group,doors:[],drawers:[],sun,hemi,fill,lamp};
   new ResizeObserver(()=>size3D()).observe(canvas.parentElement);
   return T;
 }
@@ -2933,7 +2998,7 @@ function build3D(){
   const mods=P.items.filter(i=>i.t==="mod"&&visible(i));
   for(const m of mods){
     const g=modGeom(m), ox=m.x, oy=-(m.y+m.H), fb=(FIN[m.fb]||FIN[0])[1], ff=(FIN[m.ff]||FIN[0])[1];
-    const doors={}, drawers={};
+    const doors={}, drawers={}, first=t.group.children.length;
     for(const b of g.boxes){
       const hex=b.kind==="front"?ff:b.kind==="back"?"#d9d4cb":b.kind==="groove"?"#1f1d1b":fb;
       let geo;
@@ -2956,6 +3021,8 @@ function build3D(){
         mesh.position.set(wx,wy,wz); grp.add(mesh);
       } else { mesh.position.set(wx,wy,wz); t.group.add(mesh) }
     }
+    addHardware(g,doors,drawers);
+    markExplode(t.group.children.slice(first),{x:ox+g.W/20,y:oy+g.H/20,z:g.D/20},g);
   }
   // desenho 2D na parede (linhas, retângulos, círculos, traços) e retângulos com profundidade como sólidos
   const pos=[], cols=[], tmp=new THREE.Color();
@@ -2987,7 +3054,68 @@ function build3D(){
   const solids=P.items.some(i=>i.t==="rect"&&visible(i)&&+i.dep>0);
   show3DEmpty(mods.length||solids||pos.length?null:"empty");
   $("#b3d").hidden=!sketch;
-  dirty3D=false; applyOpen(); need3D=true; return true;
+  for(const o of t.group.children) if(!o.userData.base) o.userData.base=o.position.clone();
+  dirty3D=false; applyXray(); applyLuz(); applyOpen(); need3D=true; return true;
+}
+/* ferragens para o raio-X: copos de dobradiça nas portas e trilhos das corrediças nas gavetas.
+   Ficam escondidas na vista normal e aparecem quando o raio-X está ligado. */
+function addHardware(g,doors,drawers){
+  const mt=mat3("#a9adb3","metal"), used=new Set();
+  for(const h of g.holes||[]){
+    if(h.kind!=="hinge") continue;
+    const grp=Object.values(doors).find(d=>!used.has(d)&&d.children.length&&Math.abs(d.children[0].geometry.parameters.height-h.h/10)<.2&&Math.abs(d.children[0].geometry.parameters.width-h.lw/10)<.2);
+    if(!grp) continue; used.add(grp);
+    const leaf=grp.children[0], lp=leaf.position, pr=leaf.geometry.parameters, lw=pr.width, lh=pr.height, ld=pr.depth, sg=grp.userData.sign;
+    const ys=typeof hingeYs==="function"?hingeYs(Math.round(h.h),h.n):[h.h/2];
+    const xs=sg>0?lp.x-lw/2+2.25:lp.x+lw/2-2.25;
+    for(const y of ys){
+      const cup=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.75,1.2,20),mt); cup.rotation.x=Math.PI/2;
+      cup.position.set(xs,lp.y-lh/2+y/10,lp.z-ld/2-.5); cup.userData.hw=1; cup.visible=false; grp.add(cup);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.6,4.5),mt); arm.position.set(xs-sg*1.6,lp.y-lh/2+y/10,lp.z-ld/2-2.6); arm.userData.hw=1; arm.visible=false; grp.add(arm);
+    }
+  }
+  for(const grp of Object.values(drawers)){
+    const b=new THREE.Box3(); grp.children.forEach(c=>b.expandByObject(c)); if(b.isEmpty()) continue;
+    const L=Math.max(5,(b.max.z-b.min.z)-3);
+    for(const x of [b.min.x-.65,b.max.x+.65]){
+      const r=new THREE.Mesh(new THREE.BoxGeometry(1.2,3.5,L),mt); r.position.set(x,b.min.y+2.5,b.min.z+L/2); r.userData.hw=1; r.visible=false; grp.add(r);
+    }
+  }
+}
+/* vista explodida: cada peça se afasta do centro do móvel; portas, gavetas e folhas de correr vão para a frente */
+function markExplode(objs,c,g){
+  const k=.55;
+  for(const o of objs){
+    const b=new THREE.Box3(); o.traverse(x=>{if(x.isMesh&&!x.userData.hw) b.expandByObject(x)}); if(b.isEmpty()) continue;
+    const p=b.getCenter(new THREE.Vector3()), front=o.userData.sign!==undefined||o.userData.out!==undefined||o.userData.dx!==undefined;
+    o.userData.ex=new THREE.Vector3((p.x-c.x)*k,(p.y-c.y)*k,front?Math.max(14,g.D/10*.7):(p.z-c.z)*k);
+  }
+}
+function applyXray(){
+  if(!T) return; need3D=true;
+  T.group.traverse(o=>{
+    if(o.userData.hw){o.visible=xray3D; return}
+    if(!o.isMesh||!o.material||o.material.metalness>.5) return;
+    const m=o.material; m.transparent=xray3D; m.opacity=xray3D?.2:1; m.depthWrite=!xray3D; m.needsUpdate=true;
+    o.castShadow=!xray3D;
+  });
+}
+/* luz do ambiente: manhã (clara e fria), tarde (quente e baixa), noite (escura, com luminária) */
+const LUZ={
+  normal:{hemi:[0xffffff,0x8d8577,.72],sun:[0xffffff,.78,[-160,320,260]],fill:.25,lamp:0,bg:""},
+  manha:{hemi:[0xeef5ff,0x9aa3a8,.82],sun:[0xfff6e8,.95,[-280,240,300]],fill:.3,lamp:0,bg:"linear-gradient(#e6effa,#f6f4ef)"},
+  tarde:{hemi:[0xffe2c2,0x7a5a40,.55],sun:[0xffb36b,1,[320,120,220]],fill:.12,lamp:0,bg:"linear-gradient(#f3cfa6,#efe1cf)"},
+  noite:{hemi:[0x55637e,0x1c1a18,.3],sun:[0x9fb4d9,.1,[-160,320,260]],fill:.05,lamp:1.3,bg:"linear-gradient(#161c28,#2a2520)"}
+};
+function applyLuz(){
+  if(!T) return; need3D=true; const L=LUZ[luz3D]||LUZ.normal;
+  T.hemi.color.setHex(L.hemi[0]); T.hemi.groundColor.setHex(L.hemi[1]); T.hemi.intensity=L.hemi[2];
+  T.sun.color.setHex(L.sun[0]); T.sun.intensity=L.sun[1]; T.fill.intensity=L.fill; T.lamp.intensity=L.lamp;
+  const c=T.sun.target.position; T.sun.position.set(c.x+L.sun[2][0],c.y+L.sun[2][1],c.z+L.sun[2][2]);
+  const box=new THREE.Box3().setFromObject(T.group);
+  if(!box.isEmpty()){const cc=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3()); T.lamp.position.set(cc.x+sz.x*.15,box.max.y+50,box.max.z+Math.max(90,sz.y*.8))}
+  const st=$("#v-3d .stage"); if(st) st.style.background=L.bg;
+  $$("[data-luz]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.luz===luz3D)));
 }
 function show3DEmpty(kind){
   const e=$("#e3d"), b=$("#e3dBody"); if(!kind){e.hidden=true; return}
@@ -2997,7 +3125,9 @@ function show3DEmpty(kind){
     :`<h3>Nenhum móvel no projeto</h3><p>O 3D mostra os móveis do projeto. Insira um modelo pronto${drawn?" ou transforme o armário que você desenhou em móvel":""}.</p><div class="row" style="justify-content:center"><button class="btn pri" data-go="insert">Inserir móvel</button>${drawn?`<button class="btn" data-go="conv">Gerar do desenho</button>`:""}</div>`;
   e.hidden=false;
 }
-function applyOpen(){if(!T) return; need3D=true; for(const d of T.doors) d.rotation.y=-d.userData.sign*openV*1.75; for(const d of T.drawers) d.position.z=openV*d.userData.out; for(const d of T.slides||[]) d.position.x=openV*d.userData.dx}
+function applyOpen(){if(!T) return; need3D=true;
+  for(const o of T.group.children){const b=o.userData.base; if(!b) continue; o.position.copy(b); if(o.userData.ex&&explV) o.position.addScaledVector(o.userData.ex,explV)}
+  for(const d of T.doors) d.rotation.y=-d.userData.sign*openV*1.75; for(const d of T.drawers) d.position.z+=openV*d.userData.out; for(const d of T.slides||[]) d.position.x+=openV*d.userData.dx}
 function cam3D(kind){ need3D=true;
   if(!T) return; const box=new THREE.Box3().setFromObject(T.group); if(box.isEmpty()) return;
   const c=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3());
@@ -3010,28 +3140,32 @@ function cam3D(kind){ need3D=true;
 }
 function tick3D(){
   if(curView!=="3d"){loop3D=false; return}
-  const target=open3D?1:0;
-  if(Math.abs(openV-target)>.002){openV+=matchMedia("(prefers-reduced-motion: reduce)").matches?(target-openV):(target-openV)*.14; applyOpen()}
+  const target=open3D?1:0, et=expl3D?1:0, rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moving=Math.abs(openV-target)>.002||Math.abs(explV-et)>.002;
+  if(moving){openV+=rm?(target-openV):(target-openV)*.14; explV+=rm?(et-explV):(et-explV)*.12; applyOpen()}
   // desenha só quando algo muda (girar, abrir portas, trocar o projeto): poupa bateria e deixa o celular leve
   const moved=T.controls.update();
-  if(moved||need3D||Math.abs(openV-target)>.002){T.renderer.render(T.scene,T.camera); need3D=false}
+  if(moved||need3D||moving){T.renderer.render(T.scene,T.camera); need3D=false}
   requestAnimationFrame(tick3D);
 }
 function snapshot3D(){
   const t=init3D(); if(!t) return null;
   if(dirty3D||!t.group.children.length) build3D(); if(!t.group.children.length) return null;
   const prevSize=t.renderer.getSize(new THREE.Vector2()), prevPos=t.camera.position.clone(), prevTgt=t.controls.target.clone(), prevAsp=t.camera.aspect, prevOpen=openV;
-  openV=0; applyOpen();
+  const prevEx=explV, prevX=xray3D, prevL=luz3D; openV=0; explV=0; luz3D="normal"; applyLuz(); if(xray3D){xray3D=false; applyXray()} applyOpen();
   t.renderer.setPixelRatio(1); t.renderer.setSize(1400,1000,false); t.camera.aspect=1.4; t.camera.updateProjectionMatrix(); cam3D("iso");
   t.renderer.setClearColor(0xf4f5f7,1); t.renderer.render(t.scene,t.camera);
   const url=t.renderer.domElement.toDataURL("image/jpeg",.86);
   t.renderer.setClearColor(0x000000,0); t.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  if(prevSize.x) t.renderer.setSize(prevSize.x,prevSize.y,false); t.camera.aspect=prevAsp||1; t.camera.position.copy(prevPos); t.controls.target.copy(prevTgt); t.camera.updateProjectionMatrix(); openV=prevOpen; applyOpen();
+  if(prevSize.x) t.renderer.setSize(prevSize.x,prevSize.y,false); t.camera.aspect=prevAsp||1; t.camera.position.copy(prevPos); t.controls.target.copy(prevTgt); t.camera.updateProjectionMatrix(); openV=prevOpen; explV=prevEx; luz3D=prevL; applyLuz(); if(prevX){xray3D=true; applyXray()} applyOpen();
   return {url,w:1400,h:1000};
 }
 $$("[data-cam]").forEach(b=>b.onclick=()=>cam3D(b.dataset.cam));
 $("#bOpen").onclick=()=>{open3D=!open3D; $("#bOpen").textContent=open3D?"Fechar portas e gavetas":"Abrir portas e gavetas"};
 
+$("#bExpl").onclick=()=>{expl3D=!expl3D; $("#bExpl").setAttribute("aria-pressed",String(expl3D)); need3D=true};
+$("#bXray").onclick=()=>{xray3D=!xray3D; $("#bXray").setAttribute("aria-pressed",String(xray3D)); applyXray()};
+$$("[data-luz]").forEach(b=>b.onclick=()=>{luz3D=b.dataset.luz; applyLuz()});
 /* ===================== abas ===================== */
 let curView="draw";
 $$("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
@@ -3054,9 +3188,10 @@ function setView(v){
 }
 
 /* ===================== ajuda: assistente que tira dúvidas ===================== */
-const APP_VER="v0.13.6 beta";
+const APP_VER="v0.13.7 beta";
 /* novidades de cada versão: a mais nova primeiro. Ao publicar uma versão, acrescente um item aqui e mude APP_VER */
 const CHANGES=[
+  {v:"v0.13.7 beta",items:["Cliente escolhe as cores: o arquivo 3D para o cliente agora tem o cartão Teste as cores. O cliente troca a cor da caixa e das portas de cada móvel, sem mudar as medidas, e as cores escolhidas vão junto na mensagem de Aprovar ou Pedir ajuste do WhatsApp.","Luz do ambiente no 3D: veja o móvel com luz normal, de manhã, de tarde ou de noite (com luminária). No arquivo do cliente também.","Vista explodida: separa as peças do móvel para mostrar como ele é montado. Raio-X: deixa as chapas transparentes e mostra dobradiças e corrediças no lugar.","Horas de produção: o Orçamento estima quantas horas o projeto leva (corte, fita, furação e montagem). Digite o valor da sua hora e toque em Usar na mão de obra."]},
   {v:"v0.13.6 beta",items:["Falar ou escrever entende mais: vários móveis numa frase só (“balcão de 1,80 m com 4 gavetas e um aéreo de 1,80 com 3 portas”), medidas em metros e milímetros (“um metro e vinte”, “450 mm”), números por extenso, “dois aéreos de 60” e “sem rodapé”. Tudo isso é entendido no próprio aparelho, sem gastar pedidos de IA e até sem internet.","Quando você não diz uma medida, o app avisa qual medida comum usou, para você conferir.","Aviso de privacidade antes do primeiro uso do microfone: explica que o navegador transforma a voz em texto, que o AutoMarcen não grava o áudio e quando o texto vai para a IA."]},
   {v:"v0.13.5 beta",items:["Área de MDF: as abas Peças e corte e Orçamento, e também o PDF do cliente, agora mostram quantos metros quadrados de MDF o projeto gasta, somando as chapas de todos os materiais e cores. Fica mais fácil conferir o material e comparar com o preço por m² do fornecedor."]},
   {v:"v0.13.4 beta",items:["Cor nas abas Plano de corte e Orçamento: ao trocar o acabamento de um móvel, cada cor agora vira uma chapa separada na lista de corte, nos desenhos das chapas e no orçamento. Móveis de cores diferentes não são mais somados como se fossem a mesma chapa."]},

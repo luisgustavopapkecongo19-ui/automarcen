@@ -1,11 +1,16 @@
 /* ===================== ajuda: assistente que tira dúvidas ===================== */
 //#if app
-const APP_VER="v0.16.3 beta";
+const APP_VER="v0.16.4 beta";
 //#else
-const APP_VER="v0.13.6 beta";
+const APP_VER="v0.13.7 beta";
 //#endif
 /* novidades de cada versão: a mais nova primeiro. Ao publicar uma versão, acrescente um item aqui e mude APP_VER */
 const CHANGES=[
+//#if app
+  {v:"v0.16.4 beta",items:["Cliente escolhe as cores: o arquivo 3D para o cliente agora tem o cartão Teste as cores. O cliente troca a cor da caixa e das portas de cada móvel, sem mudar as medidas, e as cores escolhidas vão junto na mensagem de Aprovar ou Pedir ajuste do WhatsApp.","Luz do ambiente no 3D: veja o móvel com luz normal, de manhã, de tarde ou de noite (com luminária). No arquivo do cliente também.","Vista explodida: separa as peças do móvel para mostrar como ele é montado. Raio-X: deixa as chapas transparentes e mostra dobradiças e corrediças no lugar.","Horas de produção: o Orçamento estima quantas horas o projeto leva (corte, fita, furação e montagem). Digite o valor da sua hora e toque em Usar na mão de obra."]},
+//#else
+  {v:"v0.13.7 beta",items:["Cliente escolhe as cores: o arquivo 3D para o cliente agora tem o cartão Teste as cores. O cliente troca a cor da caixa e das portas de cada móvel, sem mudar as medidas, e as cores escolhidas vão junto na mensagem de Aprovar ou Pedir ajuste do WhatsApp.","Luz do ambiente no 3D: veja o móvel com luz normal, de manhã, de tarde ou de noite (com luminária). No arquivo do cliente também.","Vista explodida: separa as peças do móvel para mostrar como ele é montado. Raio-X: deixa as chapas transparentes e mostra dobradiças e corrediças no lugar.","Horas de produção: o Orçamento estima quantas horas o projeto leva (corte, fita, furação e montagem). Digite o valor da sua hora e toque em Usar na mão de obra."]},
+//#endif
 //#if app
   {v:"v0.16.3 beta",items:["Falar ou escrever entende mais: vários móveis numa frase só (“balcão de 1,80 m com 4 gavetas e um aéreo de 1,80 com 3 portas”), medidas em metros e milímetros (“um metro e vinte”, “450 mm”), números por extenso, “dois aéreos de 60” e “sem rodapé”. Tudo isso é entendido no próprio aparelho, sem gastar pedidos de IA e até sem internet.","Quando você não diz uma medida, o app avisa qual medida comum usou, para você conferir.","Aviso de privacidade antes do primeiro uso do microfone: explica que o navegador transforma a voz em texto, que o AutoMarcen não grava o áudio e quando o texto vai para a IA."]},
   {v:"v0.16.2 beta",items:["Área de MDF: as abas Peças e corte e Orçamento, e também o PDF do cliente, agora mostram quantos metros quadrados de MDF o projeto gasta, somando as chapas de todos os materiais e cores. Fica mais fácil conferir o material e comparar com o preço por m² do fornecedor."]},

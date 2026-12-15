@@ -7,3 +7,8 @@
 .empty h3{margin:0;font-size:calc(17px*var(--fs,1))}
 .empty p{margin:0;color:var(--muted)}
 
+
+#v-3d .float .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.luz3d{align-items:center;background:var(--surface);border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:4px 4px 4px 10px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.luz3d .lb{font-size:calc(12px*var(--fs,1));font-weight:600;color:var(--muted)}
+.luz3d .seg{min-width:250px}
