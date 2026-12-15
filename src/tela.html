@@ -73,12 +73,13 @@
     <section class="view" id="v-3d" hidden>
       <div class="stage">
         <canvas id="c3d" aria-label="Visualização 3D"></canvas>
-        <div class="float" style="top:12px;left:12px">
+        <div class="float f3l" style="top:12px;left:12px">
           <button class="btn sm" data-cam="front">Frente</button>
           <button class="btn sm" data-cam="iso">3/4</button>
           <button class="btn sm" data-cam="top">Topo</button>
+          <button class="btn sm" id="bRoom" title="Paredes, piso e foto do cômodo do cliente">Ambiente</button>
         </div>
-        <div class="float" style="top:12px;right:12px">
+        <div class="float f3r" style="top:12px;right:12px">
           <button class="btn sm pri" id="bOpen">Abrir portas e gavetas</button>
           <button class="btn sm" id="bExpl" aria-pressed="false" title="Separa as peças para ver como o móvel é montado">Vista explodida</button>
           <button class="btn sm" id="bXray" aria-pressed="false" title="Deixa as chapas transparentes e mostra dobradiças e corrediças">Raio-X</button>

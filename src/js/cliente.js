@@ -20,6 +20,9 @@ function sceneData(){
       out.push(r);
     }
   });
+  const R=P.room; // cômodo: parede do fundo e piso (as paredes laterais ficam só no app)
+  if(R&&R.on&&out.length){const x0=+R.x||0,W=+R.W||200,H=+R.H||260,D=+R.D||300;
+    out.push([x0,0,-1.2,W,H,1,(ROOM_WALL[R.wall]||ROOM_WALL[0])[1],0],[x0,-1,0,W,1,D,(ROOM_FLOOR[R.floor]||ROOM_FLOOR[0])[1],0])}
   return out;
 }
 function clientHTML(){

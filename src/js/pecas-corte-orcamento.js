@@ -76,8 +76,37 @@ function renderParts(){
     ${A.parts.map(p=>`<tr><td class="code"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${modHue(p.mi)};margin-right:6px"></span>${p.code}</td><td>${esc(p.name)}</td><td>${esc(p.mod)}</td><td class="n">${p.q}</td><td class="n">${p.L}</td><td class="n">${p.W}</td><td>${esc(p.fin!=null?(FIN[p.fin]?.[0]||mt[p.mat].name):mt[p.mat].name)}</td><td class="n">${num(p.edge*p.q,2)}</td></tr>`).join("")}
   </tbody></table></div><p class="note" style="margin-top:8px">Medidas em milímetros. Comprimento × largura da peça acabada.</p></div>
   ${holesHTML(A)}
+  ${montagemHTML(A)}
   ${grs.map(g=>`<div class="card"><h2>${esc(g.label)}${g.fin==null?": "+esc(g.mt.name):""}</h2><div class="sheets">${plan[g.key].sheets.map((sh,i)=>`<div class="sheetc"><div class="cap"><span>Chapa ${i+1} de ${plan[g.key].sheets.length}</span><span>${sh.pieces.length} peças · ${Math.round(sh.pieces.reduce((a,p)=>a+p.w*p.h,0)/(S.w*S.h)*100)}%</span></div>${sheetSVG(sh,S)}</div>`).join("")}</div></div>`).join("")}`;
 }
+/* montagem passo a passo de cada móvel, montada a partir das peças que ele tem.
+   Os códigos são os mesmos da lista de corte e das etiquetas das chapas. */
+function montagemSteps(ps,m,A,mi){
+  const by=re=>ps.filter(p=>re.test(p.name)), cods=l=>l.map(p=>p.code+(p.q>1?` (${p.q}×)`:"")).join(", ");
+  const has=re=>by(re).length>0, st=[];
+  const lat=by(/^Lateral$/), base=by(/^Base$/), tampo=by(/^Tampo$/), div=by(/^Divisória$/), pf=by(/^Prateleira fixa$/), pr=by(/^Prateleira$/), fundo=by(/^Fundo$/), rod=by(/^Rodapé$/);
+  const gav=by(/gaveta/i), portas=by(/^Porta(?! de correr)/), correr=by(/^Porta de correr$/), hs=A.holes.filter(h=>h.mi===mi);
+  st.push(`Separe as peças deste móvel: ${cods(ps)}. Confira as medidas e a fita de borda antes de começar.`);
+  if(hs.length) st.push(`Faça a furação (veja o quadro de furação acima): ${hs.some(h=>h.kind==="hinge")?"copos das dobradiças nas portas, ":""}${hs.some(h=>h.kind!=="hinge")?"linhas de furos das corrediças nas laterais e divisórias, ":""}cavilhas ou parafusos das junções.`);
+  if(lat.length||base.length) st.push(`Monte a caixa deitada: fixe as laterais (${cods(lat)||"—"}) na base (${cods(base)||"—"})${tampo.length?` e no tampo (${cods(tampo)})`:""}. Use esquadro em cada canto.`);
+  if(div.length||pf.length) st.push(`Coloque ${div.length?`as divisórias (${cods(div)})`:""}${div.length&&pf.length?" e ":""}${pf.length?`as prateleiras fixas (${cods(pf)})`:""}, conferindo o vão de cada lado.`);
+  if(fundo.length) st.push(`Meça as diagonais da caixa (precisam ser iguais) e só então pregue ou parafuse o fundo (${cods(fundo)}). O fundo trava o esquadro.`);
+  if(rod.length) st.push(`Fixe o rodapé (${cods(rod)}) recuado na frente${m.plinth?`, com ${fmtL(m.plinth)} ${P.unit} de altura`:""}.`);
+  if(gav.length) st.push(`Monte as gavetas (${cods(gav)}): laterais, frente/traseira e fundo. Instale as corrediças na caixa e nas gavetas e encaixe, depois fixe as frentes alinhadas.`);
+  if(portas.length) st.push(`Fixe as dobradiças nas portas (${cods(portas)}), pendure na caixa e regule as folgas (cerca de 2 a 3 mm entre portas).`);
+  if(correr.length) st.push(`Instale os trilhos de porta de correr no tampo e na base e encaixe as folhas (${cods(correr)}). Regule as rodinhas para a porta correr reta.`);
+  if(has(/^Prateleira$/)) st.push(`Coloque os suportes e as prateleiras soltas (${cods(pr)}).`);
+  if(m.rods||/cabide/.test(JSON.stringify(m.secs))) st.push("Instale os tubos de cabide com os suportes.");
+  st.push(`Coloque os puxadores${m.pull==="nenhum"?" ou fechos toque":""}, leve o móvel ao lugar, nivele e fixe na parede${m.elev?" (móvel suspenso: use buchas e parafusos adequados ao peso e à parede)":""}.`);
+  return st;
+}
+function montagemHTML(A){
+  if(!A.mods.length) return "";
+  return `<div class="card"><h2>Montagem passo a passo</h2><p class="note" style="margin-bottom:10px">Roteiro de montagem de cada móvel, com os códigos das peças. É um guia geral: siga também as instruções dos fabricantes das ferragens.</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn sm" data-mont="expl">Ver na vista explodida</button></div>
+    ${A.mods.map((m,mi)=>{const ps=A.parts.filter(p=>p.mi===mi); return `<details class="mont"${mi===0?" open":""}><summary><b>${esc(m.name)}</b> · ${fmtL(m.W)} × ${fmtL(m.H)} × ${fmtL(m.D)} ${P.unit}</summary><ol>${montagemSteps(ps,m,A,mi).map(t=>`<li>${esc(t)}</li>`).join("")}</ol></details>`}).join("")}</div>`;
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-mont=expl]")){setView("3d"); if(!expl3D){expl3D=true; const b=$("#bExpl"); if(b) b.setAttribute("aria-pressed","true"); need3D=true}}});
 /* furação: dobradiças (caneco Ø35), corrediças (sistema 32) e cavilhas das junções */
 const hingeYs=(h,n)=>{if(n<=1) return [Math.round(h/2)]; const a=100,b=h-100; return Array.from({length:n},(_,k)=>Math.round(a+(b-a)*k/(n-1)))};
 function doorHoleSVG(w,h,side,ys){

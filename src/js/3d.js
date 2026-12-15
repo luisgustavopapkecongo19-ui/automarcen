@@ -113,6 +113,7 @@ function build3D(){
   show3DEmpty(mods.length||solids||pos.length?null:"empty");
   $("#b3d").hidden=!sketch;
   for(const o of t.group.children) if(!o.userData.base) o.userData.base=o.position.clone();
+  buildRoom(t);
   dirty3D=false; applyXray(); applyLuz(); applyOpen(); need3D=true; return true;
 }
 /* ferragens para o raio-X: copos de dobradiça nas portas e trilhos das corrediças nas gavetas.
@@ -172,7 +173,7 @@ function applyLuz(){
   const c=T.sun.target.position; T.sun.position.set(c.x+L.sun[2][0],c.y+L.sun[2][1],c.z+L.sun[2][2]);
   const box=new THREE.Box3().setFromObject(T.group);
   if(!box.isEmpty()){const cc=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3()); T.lamp.position.set(cc.x+sz.x*.15,box.max.y+50,box.max.z+Math.max(90,sz.y*.8))}
-  const st=$("#v-3d .stage"); if(st) st.style.background=L.bg;
+  const st=$("#v-3d .stage"); if(st) st.style.background=roomPhoto?`center/cover no-repeat url(${roomPhoto})`:L.bg;
   $$("[data-luz]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.luz===luz3D)));
 }
 function show3DEmpty(kind){
@@ -224,3 +225,56 @@ $("#bOpen").onclick=()=>{open3D=!open3D; $("#bOpen").textContent=open3D?"Fechar 
 $("#bExpl").onclick=()=>{expl3D=!expl3D; $("#bExpl").setAttribute("aria-pressed",String(expl3D)); need3D=true};
 $("#bXray").onclick=()=>{xray3D=!xray3D; $("#bXray").setAttribute("aria-pressed",String(xray3D)); applyXray()};
 $$("[data-luz]").forEach(b=>b.onclick=()=>{luz3D=b.dataset.luz; applyLuz()});
+
+/* ===================== ambiente do cliente: paredes, piso e foto de fundo ===================== */
+const ROOM_WALL=[["Branco","#f2f0ec"],["Off-white","#e9e3d8"],["Cinza claro","#d5d6d4"],["Areia","#ddcdb5"],["Verde","#b9c6b0"],["Azul","#b5c4cf"],["Grafite","#5b5f66"]];
+const ROOM_FLOOR=[["Madeira clara","#c9a77f"],["Madeira escura","#7d5a3f"],["Porcelanato cinza","#b9b9b6"],["Porcelanato bege","#d8cdbb"],["Cimento queimado","#9a9a96"]];
+let roomPhoto=null; // foto só nesta tela: não é salva no projeto nem enviada
+function roomDefaults(){
+  const mods=P.items.filter(i=>i.t==="mod"&&visible(i)); let x0=0,x1=200,h=0;
+  if(mods.length){x0=Math.min(...mods.map(m=>m.x)); x1=Math.max(...mods.map(m=>m.x+m.W)); h=Math.max(...mods.map(m=>-m.y))}
+  return {on:false,x:Math.round(x0-30),W:Math.round(x1-x0+60),H:Math.max(260,Math.ceil(h/10)*10+20),D:300,sides:"ambas",wall:1,floor:0};
+}
+function buildRoom(t){
+  if(t.room){t.scene.remove(t.room); t.room.traverse(o=>{if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose()})}
+  t.room=null; const R=P.room; if(!R||!R.on) return;
+  const g=new THREE.Group(), wc=new THREE.Color((ROOM_WALL[R.wall]||ROOM_WALL[0])[1]).convertSRGBToLinear(), fc=new THREE.Color((ROOM_FLOOR[R.floor]||ROOM_FLOOR[0])[1]).convertSRGBToLinear();
+  const wm=new THREE.MeshStandardMaterial({color:wc,roughness:.95}), fm=new THREE.MeshStandardMaterial({color:fc,roughness:.8});
+  const plane=(w,h,m)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); o.receiveShadow=true; return o};
+  const x0=+R.x||0, W=Math.max(50,+R.W||200), H=Math.max(200,+R.H||260), D=Math.max(100,+R.D||300);
+  const back=plane(W,H,wm); back.position.set(x0+W/2,H/2,-.6); g.add(back);
+  const floor=plane(W,D,fm); floor.rotation.x=-Math.PI/2; floor.position.set(x0+W/2,-.05,D/2); g.add(floor);
+  // paredes laterais só com a face de dentro: vistas de fora, somem e não tapam o móvel
+  if(R.sides==="esquerda"||R.sides==="ambas"){const l=plane(D,H,wm); l.rotation.y=Math.PI/2; l.position.set(x0,H/2,D/2); g.add(l)}
+  if(R.sides==="direita"||R.sides==="ambas"){const r=plane(D,H,wm); r.rotation.y=-Math.PI/2; r.position.set(x0+W,H/2,D/2); g.add(r)}
+  // rodapé da parede, para dar escala
+  const rp=new THREE.Mesh(new THREE.BoxGeometry(W,7,1),new THREE.MeshStandardMaterial({color:0xf4f2ee,roughness:.7})); rp.position.set(x0+W/2,3.5,-.1); g.add(rp);
+  t.scene.add(g); t.room=g;
+}
+function showRoom(){
+  const R=Object.assign(roomDefaults(),P.room||{}), sw=(k,arr)=>`<div class="sw2" role="group">${arr.map(([n,c],i)=>`<button type="button" data-${k}="${i}" style="background:${c}" aria-label="${n}" title="${n}" aria-pressed="${+R[k]===i}"></button>`).join("")}</div>`;
+  dlg(`<h2>Ambiente do cliente</h2><p class="note">Monte a parede e o piso do cômodo com as medidas do local para mostrar o móvel no lugar. Para ver de cima (planta), use o botão Topo.</p>
+    <label class="sw-row"><input type="checkbox" id="rOn" ${P.room&&P.room.on?"checked":""}> Mostrar o cômodo no 3D</label>
+    <div class="r3"><label class="f"><span class="lb">Largura da parede</span>${uIn("W",toU(R.W)).replace('data-k="W"','id="rW"')}</label>
+    <label class="f"><span class="lb">Pé-direito</span>${uIn("H",toU(R.H)).replace('data-k="H"','id="rH"')}</label>
+    <label class="f"><span class="lb">Profundidade do cômodo</span>${uIn("D",toU(R.D)).replace('data-k="D"','id="rD"')}</label></div>
+    <div class="r2"><label class="f"><span class="lb">Início da parede (posição no desenho)</span>${uIn("x",toU(R.x)).replace('data-k="x"','id="rX"')}</label>
+    <div class="f"><span class="lb">Paredes laterais</span><div class="seg" role="group">${[["nenhuma","Nenhuma"],["esquerda","Esquerda"],["direita","Direita"],["ambas","As duas"]].map(([k,l])=>`<button type="button" data-sd="${k}" aria-pressed="${R.sides===k}">${l}</button>`).join("")}</div></div></div>
+    <div class="f"><span class="lb">Cor da parede</span>${sw("wall",ROOM_WALL)}</div>
+    <div class="f"><span class="lb">Piso</span>${sw("floor",ROOM_FLOOR)}</div>
+    <div class="f"><span class="lb">Foto do cômodo como fundo (opcional)</span><input type="file" accept="image/*" id="rPh" class="in"><span class="note">A foto aparece atrás do móvel só nesta tela. Ela não é salva no projeto nem enviada para lugar nenhum. Para combinar melhor, desligue o cômodo e gire o 3D até a posição da foto.</span>${roomPhoto?`<button type="button" class="btn sm ghost" data-rph0>Tirar a foto</button>`:""}</div>
+    <div class="row act"><button class="btn ghost" data-x>Cancelar</button><button class="btn pri" data-ok>Aplicar</button></div>`,el=>{
+    let sides=R.sides, wall=+R.wall, floor=+R.floor;
+    el.addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
+      if(d.sd){sides=d.sd; $$("[data-sd]",el).forEach(x=>x.setAttribute("aria-pressed",x===b))}
+      if(d.wall!==undefined){wall=+d.wall; $$("[data-wall]",el).forEach(x=>x.setAttribute("aria-pressed",x===b))}
+      if(d.floor!==undefined){floor=+d.floor; $$("[data-floor]",el).forEach(x=>x.setAttribute("aria-pressed",x===b))}
+      if(d.rph0!==undefined){if(roomPhoto) URL.revokeObjectURL(roomPhoto); roomPhoto=null; applyLuz(); b.remove()}});
+    $("#rPh",el).onchange=e=>{const f=e.target.files[0]; if(!f) return; if(roomPhoto) URL.revokeObjectURL(roomPhoto); roomPhoto=URL.createObjectURL(f); applyLuz()};
+    $("[data-x]",el).onclick=closeDlg;
+    $("[data-ok]",el).onclick=()=>{const g=id=>parseN($(id,el).value)/U();
+      P.room={on:$("#rOn",el).checked,W:g("#rW")||R.W,H:g("#rH")||R.H,D:g("#rD")||R.D,x:isFinite(g("#rX"))?g("#rX"):R.x,sides,wall,floor};
+      save(); closeDlg(); dirty3D=true; if(T){build3D(); cam3D("iso")}};
+  });
+}
+$("#bRoom").onclick=showRoom;

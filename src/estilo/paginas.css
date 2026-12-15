@@ -50,3 +50,22 @@ td.code{font:600 calc(12px*var(--fs,1)) var(--mono)}
 .badge{display:inline-block;font-size:calc(11px*var(--fs,1));font-weight:600;color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);padding:2px 8px;border-radius:999px}
 
 .horas{display:grid;gap:6px;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}.horas p{margin:0}
+.mont{border-top:1px solid var(--line);padding:8px 0}.mont summary{cursor:pointer;padding:4px 0}.mont ol{margin:6px 0 4px;padding-left:22px;display:grid;gap:6px}
+.bibopen{width:100%;justify-content:center;margin:4px 0 8px}
+.scrim[data-kind=bib] .dlg{width:min(980px,calc(100vw - 24px));max-width:none}
+.bibf{display:grid;gap:10px;margin:8px 0 10px}
+.bibcats{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font-weight:600;font-size:calc(13px*var(--fs,1));min-height:36px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip small{opacity:.7;font-weight:500}
+.bibl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;max-height:52vh;overflow:auto;padding:2px}
+.bibc{position:relative}
+.bibins{display:grid;gap:4px;text-align:left;width:100%;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);cursor:pointer}
+.bibins:hover{border-color:var(--line-2)}
+.bibimg{display:block;height:110px;background:#f4f2ee;border-radius:8px;padding:6px}
+.bibimg svg{width:100%;height:100%}
+.bibfav{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);color:var(--fg);font-size:18px}
+.chip{font-family:inherit}
+.scrim[data-kind=bib] .dlg{overflow-x:hidden;box-sizing:border-box}
+.bibf .r2>.f{min-width:0}
+@media (max-width:700px){.bibf .r2{grid-template-columns:1fr}.bibl{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));max-height:46vh}.bibimg{height:90px}}
