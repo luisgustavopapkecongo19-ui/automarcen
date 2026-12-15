@@ -42,6 +42,7 @@ function showInsert(){
       <label class="f"><span class="lb">Altura do piso</span>${uIn("E",toU(t.elev)).replace('data-k="E"','id="iE"')}</label></div>`};
   dlg(`<h2>Inserir móvel</h2>
     <div class="quick2"><button class="btn" data-photo><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Croqui por foto</button><button class="btn" data-voice><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Falar ou escrever</button></div>
+    <button class="btn bibopen" data-bib><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6zM10 8h4M10 16h4"/></svg>Biblioteca de modelos: 100 projetos por categoria</button>
     <p>Ou escolha um modelo. Depois você ajusta vãos, portas, gavetas e acabamentos no painel.</p>
     <div class="tpls">${Object.keys(TPL).map(k=>`<button class="tpl" data-t="${k}" aria-pressed="${k===cur}"><svg viewBox="0 0 56 48">${TPL_ICON[k]}</svg>${TPL[k].name}</button>`).join("")}${Object.keys(KITS).map(k=>`<button class="tpl" data-t="kit_${k}" aria-pressed="false"><svg viewBox="0 0 56 48">${TPL_ICON["kit_"+k]}</svg>${KITS[k].name}</button>`).join("")}</div>
     <div id="iCom">${typeof mdBotoes==="function"?mdBotoes():""}</div>
@@ -52,7 +53,7 @@ function showInsert(){
     // modelos da comunidade: mostra os guardados e renova em segundo plano
     mdCarregar().then(()=>{const c=$("#iCom",el); if(c&&openDlg&&openDlg.contains(c)&&!cur.startsWith("com_")) c.innerHTML=mdBotoes()});
 //#endif
-    $("[data-x]",el).onclick=closeDlg; $("[data-photo]",el).onclick=showPhoto; $("[data-voice]",el).onclick=showVoice;
+    $("[data-x]",el).onclick=closeDlg; $("[data-bib]",el).onclick=showBiblioteca; $("[data-photo]",el).onclick=showPhoto; $("[data-voice]",el).onclick=showVoice;
     $("[data-ok]",el).onclick=()=>{
       if(cur.startsWith("kit_")) return insertKit(cur.slice(4),$("#iN",el).value.trim());
 //#if app

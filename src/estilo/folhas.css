@@ -27,7 +27,7 @@
 @media (max-width:1100px){.savest:not([data-s="warn"]):not([data-s="err"]) span{display:none}.savest:not([data-s="warn"]):not([data-s="err"]){padding:0 8px}}
 #iForm{display:grid;gap:12px}
 .dlg .act{position:sticky;bottom:0;background:var(--surface);padding-top:10px;box-shadow:0 -12px 12px -12px rgba(0,0,0,.18);z-index:2}
-.banner3d{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 24px)}
+.banner3d{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 24px)}
 .banner3d p{margin:0;font-size:calc(13px*var(--fs,1));max-width:52ch}
 .introw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px 23px;flex-wrap:wrap}
 .introw .note{min-width:0}

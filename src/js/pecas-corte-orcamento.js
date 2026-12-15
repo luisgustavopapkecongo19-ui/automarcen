@@ -76,8 +76,37 @@ function renderParts(){
     ${A.parts.map(p=>`<tr><td class="code"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${modHue(p.mi)};margin-right:6px"></span>${p.code}</td><td>${esc(p.name)}</td><td>${esc(p.mod)}</td><td class="n">${p.q}</td><td class="n">${p.L}</td><td class="n">${p.W}</td><td>${esc(p.fin!=null?(FIN[p.fin]?.[0]||mt[p.mat].name):mt[p.mat].name)}</td><td class="n">${num(p.edge*p.q,2)}</td></tr>`).join("")}
   </tbody></table></div><p class="note" style="margin-top:8px">Medidas em milímetros. Comprimento × largura da peça acabada.</p></div>
   ${holesHTML(A)}
+  ${montagemHTML(A)}
   ${grs.map(g=>`<div class="card"><h2>${esc(g.label)}${g.fin==null?": "+esc(g.mt.name):""}</h2><div class="sheets">${plan[g.key].sheets.map((sh,i)=>`<div class="sheetc"><div class="cap"><span>Chapa ${i+1} de ${plan[g.key].sheets.length}</span><span>${sh.pieces.length} peças · ${Math.round(sh.pieces.reduce((a,p)=>a+p.w*p.h,0)/(S.w*S.h)*100)}%</span></div>${sheetSVG(sh,S)}</div>`).join("")}</div></div>`).join("")}`;
 }
+/* montagem passo a passo de cada móvel, montada a partir das peças que ele tem.
+   Os códigos são os mesmos da lista de corte e das etiquetas das chapas. */
+function montagemSteps(ps,m,A,mi){
+  const by=re=>ps.filter(p=>re.test(p.name)), cods=l=>l.map(p=>p.code+(p.q>1?` (${p.q}×)`:"")).join(", ");
+  const has=re=>by(re).length>0, st=[];
+  const lat=by(/^Lateral$/), base=by(/^Base$/), tampo=by(/^Tampo$/), div=by(/^Divisória$/), pf=by(/^Prateleira fixa$/), pr=by(/^Prateleira$/), fundo=by(/^Fundo$/), rod=by(/^Rodapé$/);
+  const gav=by(/gaveta/i), portas=by(/^Porta(?! de correr)/), correr=by(/^Porta de correr$/), hs=A.holes.filter(h=>h.mi===mi);
+  st.push(`Separe as peças deste móvel: ${cods(ps)}. Confira as medidas e a fita de borda antes de começar.`);
+  if(hs.length) st.push(`Faça a furação (veja o quadro de furação acima): ${hs.some(h=>h.kind==="hinge")?"copos das dobradiças nas portas, ":""}${hs.some(h=>h.kind!=="hinge")?"linhas de furos das corrediças nas laterais e divisórias, ":""}cavilhas ou parafusos das junções.`);
+  if(lat.length||base.length) st.push(`Monte a caixa deitada: fixe as laterais (${cods(lat)||"—"}) na base (${cods(base)||"—"})${tampo.length?` e no tampo (${cods(tampo)})`:""}. Use esquadro em cada canto.`);
+  if(div.length||pf.length) st.push(`Coloque ${div.length?`as divisórias (${cods(div)})`:""}${div.length&&pf.length?" e ":""}${pf.length?`as prateleiras fixas (${cods(pf)})`:""}, conferindo o vão de cada lado.`);
+  if(fundo.length) st.push(`Meça as diagonais da caixa (precisam ser iguais) e só então pregue ou parafuse o fundo (${cods(fundo)}). O fundo trava o esquadro.`);
+  if(rod.length) st.push(`Fixe o rodapé (${cods(rod)}) recuado na frente${m.plinth?`, com ${fmtL(m.plinth)} ${P.unit} de altura`:""}.`);
+  if(gav.length) st.push(`Monte as gavetas (${cods(gav)}): laterais, frente/traseira e fundo. Instale as corrediças na caixa e nas gavetas e encaixe, depois fixe as frentes alinhadas.`);
+  if(portas.length) st.push(`Fixe as dobradiças nas portas (${cods(portas)}), pendure na caixa e regule as folgas (cerca de 2 a 3 mm entre portas).`);
+  if(correr.length) st.push(`Instale os trilhos de porta de correr no tampo e na base e encaixe as folhas (${cods(correr)}). Regule as rodinhas para a porta correr reta.`);
+  if(has(/^Prateleira$/)) st.push(`Coloque os suportes e as prateleiras soltas (${cods(pr)}).`);
+  if(m.rods||/cabide/.test(JSON.stringify(m.secs))) st.push("Instale os tubos de cabide com os suportes.");
+  st.push(`Coloque os puxadores${m.pull==="nenhum"?" ou fechos toque":""}, leve o móvel ao lugar, nivele e fixe na parede${m.elev?" (móvel suspenso: use buchas e parafusos adequados ao peso e à parede)":""}.`);
+  return st;
+}
+function montagemHTML(A){
+  if(!A.mods.length) return "";
+  return `<div class="card"><h2>Montagem passo a passo</h2><p class="note" style="margin-bottom:10px">Roteiro de montagem de cada móvel, com os códigos das peças. É um guia geral: siga também as instruções dos fabricantes das ferragens.</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn sm" data-mont="expl">Ver na vista explodida</button></div>
+    ${A.mods.map((m,mi)=>{const ps=A.parts.filter(p=>p.mi===mi); return `<details class="mont"${mi===0?" open":""}><summary><b>${esc(m.name)}</b> · ${fmtL(m.W)} × ${fmtL(m.H)} × ${fmtL(m.D)} ${P.unit}</summary><ol>${montagemSteps(ps,m,A,mi).map(t=>`<li>${esc(t)}</li>`).join("")}</ol></details>`}).join("")}</div>`;
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-mont=expl]")){setView("3d"); if(!expl3D){expl3D=true; const b=$("#bExpl"); if(b) b.setAttribute("aria-pressed","true"); need3D=true}}});
 /* furação: dobradiças (caneco Ø35), corrediças (sistema 32) e cavilhas das junções */
 const hingeYs=(h,n)=>{if(n<=1) return [Math.round(h/2)]; const a=100,b=h-100; return Array.from({length:n},(_,k)=>Math.round(a+(b-a)*k/(n-1)))};
 function doorHoleSVG(w,h,side,ys){
@@ -129,6 +158,14 @@ function quote(){
   const mat=lines.reduce((a,l)=>a+l.v,0), labor=+B.labor||0, inst=+B.install||0, base=mat+labor+inst, margin=base*(+B.margin||0)/100;
   return {A,pc,lines,missing,mat,labor,inst,base,margin,total:base+margin};
 }
+/* horas de produção estimadas: corte, fita e furação por peça + montagem por móvel, porta, gaveta e folha de correr.
+   É um ponto de partida; o marceneiro ajusta ao ritmo da oficina dele. */
+const HORAS_MIN={peca:6,movel:40,porta:15,gaveta:25,correr:30};
+function prodHours(A){
+  const pecas=A.parts.reduce((a,p)=>a+(+p.q||0),0), portas=A.holes.filter(h=>h.kind==="hinge").length;
+  const min=pecas*HORAS_MIN.peca+A.mods.length*HORAS_MIN.movel+portas*HORAS_MIN.porta+A.hw.slide*HORAS_MIN.gaveta+A.hw.track*HORAS_MIN.correr;
+  return {h:Math.max(.5,Math.round(min/30)/2),pecas,portas,gavetas:A.hw.slide,correr:A.hw.track,mods:A.mods.length};
+}
 /* preços em branco: avisa antes de mandar um total incompleto para o cliente */
 function missingText(Q){return Q.missing.map(l=>l.k.startsWith("m:")?"chapa "+l.l:l.l.toLowerCase()).join(", ")}
 function checkPrices(Q,what){
@@ -178,14 +215,23 @@ function renderQuote(){
         <label class="f"><span class="lb">Porta de correr (kit por folha)</span>${money("track",B.track)}</label>
         <label class="f"><span class="lb">Perfil puxador (por metro)</span>${money("perfil",B.perfil)}</label>
         <label class="f"><span class="lb">Fecho toque (unidade)</span>${money("push",B.push)}</label></div></div>
-      <div class="card"><h2>Serviço e margem</h2><div class="r3">
+      <div class="card"><h2>Serviço e margem</h2><div id="qHoras"></div><div class="r3">
         <label class="f"><span class="lb">Mão de obra</span>${money("labor",B.labor)}</label>
         <label class="f"><span class="lb">Instalação e frete</span>${money("install",B.install)}</label>
         <label class="f"><span class="lb">Margem</span><div class="unit"><input class="in n" data-q="margin" value="${B.margin}" inputmode="decimal"><em>%</em></div></label></div></div>
     </div>
     <div class="card sticky" id="qSum"></div>
   </div>`;
-  renderQSum();
+  renderQSum(); renderHoras(quote());
+}
+function renderHoras(Q){
+  const el=$("#qHoras"); if(!el) return; if(!Q.A.hasParts){el.innerHTML=""; return}
+  const E=prodHours(Q.A), B=P.budget, rate=+B.hourRate||0, val=Math.round(E.h*rate);
+  el.innerHTML=`<div class="horas"><p><b>Tempo de produção estimado: ${num(E.h,1)} h</b></p>
+    <p class="note">Conta ${E.pecas} peça${E.pecas>1?"s":""} (corte, fita e furação), ${E.mods} móve${E.mods>1?"is":"l"} para montar${E.portas?`, ${E.portas} porta${E.portas>1?"s":""}`:""}${E.gavetas?`, ${E.gavetas} gaveta${E.gavetas>1?"s":""}`:""}${E.correr?`, ${E.correr} folha${E.correr>1?"s":""} de correr`:""}. É uma estimativa: ajuste ao ritmo da sua oficina.</p>
+    <div class="row" style="align-items:flex-end"><label class="f" style="flex:1;min-width:140px"><span class="lb">Valor da sua hora</span>${money("hourRate",B.hourRate)}</label>
+    <button class="btn" data-qa="horas" ${rate?"":"disabled"} aria-describedby="hNote">Usar na mão de obra${rate?` (${brl(val)})`:""}</button></div>
+    <span class="note" id="hNote">${rate?`${num(E.h,1)} h × ${brl(rate)} = ${brl(val)}`:"Digite quanto vale a sua hora para calcular a mão de obra."}</span></div>`;
 }
 function renderQSum(){
   const Q=quote(), el=$("#qSum"); if(!el) return;
@@ -209,10 +255,21 @@ $("#quoteWrap").addEventListener("input",e=>{
   else if(d.m){ const m=P.mat[d.m]; if(d.mk==="name") m.name=e.target.value; else {const v=parseN(e.target.value); if(isFinite(v)) m[d.mk]=v; else if(d.mk==="price"&&!e.target.value.trim()) m.price=0; if(d.mk==="t"){touch(); dirty3D=true}} }
   else return;
   if(d.mk==="price") rememberPrice("m:"+d.m,P.mat[d.m].price);
-  else if(d.q&&["edge","hinge","slide","pull","rod","rodSup","track","perfil","push"].includes(d.q)) rememberPrice(d.q,B[d.q]);
-  save(); renderQSum();
+  else if(d.q&&["edge","hinge","slide","pull","rod","rodSup","track","perfil","push","hourRate"].includes(d.q)) rememberPrice(d.q,B[d.q]);
+  save(); renderQSum(); if(d.q==="hourRate") refreshHoras();
 });
-$("#quoteWrap").addEventListener("click",e=>{const a=e.target.closest("[data-qa]")?.dataset.qa; if(a==="pdf") exportPDF(); if(a==="copy") copySummary(); if(a==="client") sendClient(); const st=e.target.closest("[data-st]"); if(st) setStatus(st.dataset.st)});
+/* atualiza só o botão e a conta das horas, sem redesenhar o campo onde a pessoa está digitando */
+function refreshHoras(){
+  const Q=quote(), E=prodHours(Q.A), rate=+P.budget.hourRate||0, val=Math.round(E.h*rate), b=$("#quoteWrap [data-qa=horas]"), n=$("#hNote");
+  if(b){b.disabled=!rate; b.textContent="Usar na mão de obra"+(rate?` (${brl(val)})`:"")}
+  if(n) n.textContent=rate?`${num(E.h,1)} h × ${brl(rate)} = ${brl(val)}`:"Digite quanto vale a sua hora para calcular a mão de obra.";
+}
+function useHoras(){
+  const E=prodHours(quote().A), rate=+P.budget.hourRate||0; if(!rate) return;
+  P.budget.labor=Math.round(E.h*rate); save();
+  const i=$("#quoteWrap [data-q=labor]"); if(i) i.value=P.budget.labor; renderQSum(); toast(`Mão de obra: ${brl(P.budget.labor)} (${num(E.h,1)} h)`);
+}
+$("#quoteWrap").addEventListener("click",e=>{const a=e.target.closest("[data-qa]")?.dataset.qa; if(a==="horas") useHoras(); if(a==="pdf") exportPDF(); if(a==="copy") copySummary(); if(a==="client") sendClient(); const st=e.target.closest("[data-st]"); if(st) setStatus(st.dataset.st)});
 function summaryText(){
   const Q=quote(), B=P.budget;
   return [`*Orçamento: ${P.name}*`,B.client?`Cliente: ${B.client}`:"",`Data: ${new Date().toLocaleDateString("pt-BR")}`,"",

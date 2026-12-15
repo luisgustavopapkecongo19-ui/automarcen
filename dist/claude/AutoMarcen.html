@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>AutoMarcen</title>
+<meta name="claude:search" content="Ferramenta de projeto de marcenaria no navegador: desenho técnico com cotas, móveis paramétricos, 3D, lista de peças, plano de corte e orçamento em PDF. O marceneiro insere modelos prontos de uma biblioteca por categoria, ajusta medidas e cores, vê o móvel no cômodo e manda o 3D para o cliente escolher as cores. Parecido com um programa de projeto de móveis planejados.">
 <meta name="theme-color" content="#15181d">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,6 +178,13 @@ textarea.in{resize:vertical;min-height:60px}
 .empty h3{margin:0;font-size:calc(17px*var(--fs,1))}
 .empty p{margin:0;color:var(--muted)}
 
+
+#v-3d .float .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.luz3d{align-items:center;background:var(--surface);border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:4px 4px 4px 10px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.luz3d .lb{font-size:calc(12px*var(--fs,1));font-weight:600;color:var(--muted)}
+.luz3d .seg{min-width:250px}
+.sw2{display:flex;flex-wrap:wrap;gap:8px}.sw2 button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2)}.sw2 button[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:2px}.sw-row{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}
+@media (max-width:820px){#v-3d .f3r{top:auto!important;bottom:70px;right:12px;left:12px;justify-content:flex-start}#v-3d .f3l{right:12px}}
 /* páginas */
 .page{height:100%;overflow:auto;padding-inline:16px;padding-block:20px 48px;-webkit-user-select:text;user-select:text}
 .wrap{max-width:1120px;margin:0 auto;display:grid;gap:18px}
@@ -228,6 +236,26 @@ td.code{font:600 calc(12px*var(--fs,1)) var(--mono)}
 @media (max-width:600px){.mrow{grid-template-columns:1fr 1fr!important}.mrow>:first-child{grid-column:1/-1}}
 .badge{display:inline-block;font-size:calc(11px*var(--fs,1));font-weight:600;color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);padding:2px 8px;border-radius:999px}
 
+.horas{display:grid;gap:6px;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}.horas p{margin:0}
+.mont{border-top:1px solid var(--line);padding:8px 0}.mont summary{cursor:pointer;padding:4px 0}.mont ol{margin:6px 0 4px;padding-left:22px;display:grid;gap:6px}
+.bibopen{width:100%;justify-content:center;margin:4px 0 8px}
+.scrim[data-kind=bib] .dlg{width:min(980px,calc(100vw - 24px));max-width:none}
+.bibf{display:grid;gap:10px;margin:8px 0 10px}
+.bibcats{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font-weight:600;font-size:calc(13px*var(--fs,1));min-height:36px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip small{opacity:.7;font-weight:500}
+.bibl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;max-height:52vh;overflow:auto;padding:2px}
+.bibc{position:relative}
+.bibins{display:grid;gap:4px;text-align:left;width:100%;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);cursor:pointer}
+.bibins:hover{border-color:var(--line-2)}
+.bibimg{display:block;height:110px;background:#f4f2ee;border-radius:8px;padding:6px}
+.bibimg svg{width:100%;height:100%}
+.bibfav{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);color:var(--fg);font-size:18px}
+.chip{font-family:inherit}
+.scrim[data-kind=bib] .dlg{overflow-x:hidden;box-sizing:border-box}
+.bibf .r2>.f{min-width:0}
+@media (max-width:700px){.bibf .r2{grid-template-columns:1fr}.bibl{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));max-height:46vh}.bibimg{height:90px}}
 /* folhas modais */
 .scrim{position:fixed;inset:0;background:rgba(10,12,16,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 @media (min-width:700px){.scrim{align-items:center}}
@@ -257,7 +285,7 @@ td.code{font:600 calc(12px*var(--fs,1)) var(--mono)}
 @media (max-width:1100px){.savest:not([data-s="warn"]):not([data-s="err"]) span{display:none}.savest:not([data-s="warn"]):not([data-s="err"]){padding:0 8px}}
 #iForm{display:grid;gap:12px}
 .dlg .act{position:sticky;bottom:0;background:var(--surface);padding-top:10px;box-shadow:0 -12px 12px -12px rgba(0,0,0,.18);z-index:2}
-.banner3d{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 24px)}
+.banner3d{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 24px)}
 .banner3d p{margin:0;font-size:calc(13px*var(--fs,1));max-width:52ch}
 .introw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px 23px;flex-wrap:wrap}
 .introw .note{min-width:0}
@@ -430,13 +458,20 @@ textarea.code{font:calc(12px*var(--fs,1))/1.45 var(--mono);min-height:150px;word
     <section class="view" id="v-3d" hidden>
       <div class="stage">
         <canvas id="c3d" aria-label="Visualização 3D"></canvas>
-        <div class="float" style="top:12px;left:12px">
+        <div class="float f3l" style="top:12px;left:12px">
           <button class="btn sm" data-cam="front">Frente</button>
           <button class="btn sm" data-cam="iso">3/4</button>
           <button class="btn sm" data-cam="top">Topo</button>
+          <button class="btn sm" id="bRoom" title="Paredes, piso e foto do cômodo do cliente">Ambiente</button>
         </div>
-        <div class="float" style="top:12px;right:12px">
+        <div class="float f3r" style="top:12px;right:12px">
           <button class="btn sm pri" id="bOpen">Abrir portas e gavetas</button>
+          <button class="btn sm" id="bExpl" aria-pressed="false" title="Separa as peças para ver como o móvel é montado">Vista explodida</button>
+          <button class="btn sm" id="bXray" aria-pressed="false" title="Deixa as chapas transparentes e mostra dobradiças e corrediças">Raio-X</button>
+        </div>
+        <div class="float luz3d" style="bottom:12px;left:12px" role="group" aria-label="Luz do ambiente">
+          <span class="lb">Luz</span>
+          <div class="seg"><button data-luz="normal" aria-pressed="true">Normal</button><button data-luz="manha" aria-pressed="false">Manhã</button><button data-luz="tarde" aria-pressed="false">Tarde</button><button data-luz="noite" aria-pressed="false">Noite</button></div>
         </div>
         <div class="empty" id="e3d" hidden><div id="e3dBody"></div></div>
         <div class="banner3d" id="b3d" hidden><p>As linhas do desenho aparecem na parede. Para virar móvel com portas e gavetas, use <b>Gerar móvel</b>.</p><button class="btn pri sm" data-go="conv">Gerar do desenho</button></div>
@@ -1993,6 +2028,228 @@ function showConvert(){
   });
 }
 
+/* ===================== biblioteca de modelos prontos ===================== */
+/* 100 projetos de referência, desenhados para o AutoMarcen e divididos por categoria.
+   Cada um vira móveis paramétricos comuns: depois de inserir, tudo se ajusta no painel.
+   Formato de cada linha:  Nome | caixa.frentes (índices de FIN) | móvel; móvel; ...
+   Móvel:  tipo LxAxP [@altura do piso] [+x] vãos [#puxador] [r=rodapé]   (medidas em cm)
+   Vãos (separados por vírgula, "45=" fixa a largura do vão):
+     p:n porta com n prateleiras (pE/pD = dobradiça à esquerda/direita) · d:n porta dupla · gN N gavetas
+     nN nicho com N prateleiras · vN porta sobre N gavetas · cL portas de correr com L folhas
+     /R roupeiro (gavetas, cabide, prateleira) · /C cabide e prateleira · /L cabide longo · /S sapateira */
+const BIB_CATS=[["cozinha","Cozinha"],["quarto","Quarto"],["banheiro","Banheiro"],["sala","Sala"],["escritorio","Escritório"],["lavanderia","Lavanderia"],["closet","Closet"],["infantil","Infantil"],["entrada","Entrada"],["gourmet","Área gourmet"]];
+const BIB_SRC={
+cozinha:`Balcão de pia 1,20 m|0.4|balcao 120x85x60 d:1,40=g4
+Balcão de pia 1,50 m com gaveteiro|0.5|balcao 150x85x60 d:1,45=g3,p:1
+Balcão de pia 1,80 m|14.6|balcao 180x85x60 45=g4,d:1,45=v2
+Aéreo 1,20 m com 2 portas|0.4|aereo 120x70x35@150 p:1,p:1
+Aéreo 1,80 m basculante simples|14.2|aereo 180x60x35@155 p:1,p:1,p:1 #perfil
+Cozinha linear 2,40 m|0.4|balcao 120x85x60 d:1,40=g4;gaveteiro 60x85x60 g3;balcao 60x85x60 p:1;aereo 120x70x35@150 p:1,p:1;aereo 120x70x35@150+120 p:1,p:1
+Cozinha linear 3,00 m sem puxador|14.2|balcao 120x85x60 d:1,40=g4 #cava;gaveteiro 60x85x60 g4 #cava;balcao 120x85x60 d:1 #cava;aereo 150x70x35@150 p:1,p:1,p:1 #perfil;aereo 150x70x35@150+150 p:1,p:1,p:1 #perfil
+Cozinha compacta 1,80 m|0.7|balcao 120x85x55 d:1,40=g3;gaveteiro 60x85x55 g3;aereo 180x60x33@150 p:1,p:1,p:1
+Cozinha com torre quente|0.5|balcao 120x85x60 d:1,40=g4;gaveteiro 60x75x58 g3;livre 60x105x58@75+120 n1 r=0;aereo 60x40x58@180+120 pD:0;aereo 120x70x35@150 p:1,p:1
+Torre de forno e micro-ondas|0.4|gaveteiro 60x75x58 g3;livre 60x105x58@75+0 n1 r=0;aereo 60x45x58@180+0 p:0
+Paneleiro alto 60 cm|0.5|armario 60x210x58 d:4
+Balcão cooktop com gavetões|2.4|balcao 90x85x60 g3 #cava
+Armário de despensa 90 cm|0.4|armario 90x210x58 d:5
+Aéreo de canto com nichos|0.10|aereo 90x70x35@150 p:1,30=n2
+Balcão ilha 1,60 m|0.6|balcao 160x90x90 d:1,g3,d:1
+Cantinho do café|0.5|balcao 90x85x45 g2,p:1;aereo 90x50x30@150 n1,n1`,
+quarto:`Roupeiro 2 portas 1,20 m|0.4|roupeiro 120x230x58 d:4/R
+Roupeiro 3 portas 1,60 m|0.0|roupeiro 160x230x58 d:4/R,p:4/C
+Roupeiro 4 portas 2,00 m|14.5|roupeiro 200x240x60 d:4/R,d:4/C
+Roupeiro de correr 2,00 m|0.4|roupcorrer 200x240x62 c2/R #perfil
+Roupeiro de correr 2,60 m 3 folhas|14.2|roupcorrer 260x250x62 c3/R #perfil
+Roupeiro com maleiro 1,80 m|0.4|roupeiro 180x230x58 d:4/R,p:4/C;aereo 180x40x58@230+0 p:0,p:0,p:0
+Cômoda 5 gavetas|0.4|comoda 90x85x45 g5 #cava
+Cômoda larga 6 gavetas|14.5|comoda 120x85x45 g3,g3
+Criado-mudo 2 gavetas|0.4|gaveteiro 45x55x40 g2 r=5
+Criado-mudo suspenso|0.6|livre 50x25x35@45 g1 r=0
+Painel de cabeceira com nichos|0.5|livre 180x30x25@90 n0,60=n0,n0 r=0
+Penteadeira com gavetas|0.17|escrivaninha 100x75x45 n0,40=g3
+Armário de casal 2,40 m|0.6|roupeiro 240x240x60 d:4/R,d:4/C,p:4/L
+Sapateira de quarto|0.4|armario 70x120x35 d:6/S`,
+banheiro:`Gabinete de banheiro 60 cm|0.5|balcao 60x60x45 d:0 r=0
+Gabinete de banheiro 80 cm com gavetas|0.4|balcao 80x60x45 p:0,30=g3 r=0
+Gabinete suspenso 1,00 m|14.6|livre 100x45x45@40 g1,g1 r=0 #cava
+Gabinete suspenso 1,20 m duas cubas|0.7|livre 120x50x48@35 d:0,d:0 r=0
+Espelheira 60 cm|0.0|aereo 60x65x15@120 p:2
+Espelheira 80 cm com nicho|0.5|aereo 80x65x15@120 p:2,25=n2
+Armário sobre vaso|0.4|aereo 60x65x25@120 d:1
+Nicho de banheiro|0.5|livre 40x60x15@110 n2 r=0
+Torre de toalhas|0.4|armario 40x180x35 p:4,n0 r=8
+Gabinete com nicho aberto|2.4|livre 90x55x45@30 d:0,30=n1 r=0`,
+sala:`Rack suspenso 1,80 m|0.4|livre 180x45x45@20 n0,60=g2,n0 r=0
+Painel de TV 1,80 m com rack|0.5|kit:tv
+Rack baixo 2,00 m|14.6|livre 200x50x45@10 p:0,n0,n0,p:0 r=0 #cava
+Estante 90 cm com nichos|0.5|estante 90x180x35 n4,n4
+Estante alta 1,40 m|0.6|estante 140x210x35 n5,n5,n5
+Buffet 1,60 m|0.6|livre 160x80x45 d:1,g3,d:1 r=10
+Aparador 1,20 m|0.4|livre 120x75x40 g1,g1,g1 r=10
+Cristaleira|0.6|armario 90x190x40 n4,d:4
+Home theater completo|0.5|livre 220x50x45@20 n0,60=g2,n0 r=0;estante 40x180x35+230 n4;estante 40x180x35+-50 n4
+Barzinho com adega|0.6|livre 90x110x45 n3,d:1 r=10
+Estante de livros baixa|0.4|estante 160x90x30 n2,n2,n2,n2
+Painel ripado com nichos|0.5|livre 120x40x30@120 n1,n1 r=0`,
+escritorio:`Escrivaninha 1,20 m|0.4|escrivaninha 120x75x55 n0,40=g3
+Escrivaninha 1,50 m com dois gaveteiros|14.2|escrivaninha 150x75x60 40=g3,n0,40=g3
+Gaveteiro volante|0.2|gaveteiro 40x60x50 g3 r=5
+Armário de pastas|0.1|armario 80x160x45 d:3
+Estante de escritório|0.5|estante 120x200x35 n5,n5
+Mesa em L (2 módulos)|0.4|escrivaninha 150x75x60 n0,40=g3;escrivaninha 100x75x60 n0
+Aéreo de escritório|0.4|aereo 120x40x35@150 p:0,p:0
+Home office compacto|0.6|escrivaninha 100x75x50 n0,35=g2;aereo 100x40x30@140 n1,p:0
+Balcão de atendimento|2.4|balcao 150x105x60 p:1,g3,p:1
+Arquivo de gavetões|0.1|gaveteiro 50x100x55 g4`,
+lavanderia:`Armário de lavanderia 80 cm|0.0|armario 80x210x45 d:5
+Aéreo sobre máquina|0.0|aereo 70x60x35@150 p:1
+Gabinete de tanque|0.0|balcao 60x80x55 d:0
+Lavanderia linear 1,80 m|0.7|armario 60x210x45 d:5;livre 70x50x55@120 n0 r=0;aereo 70x60x35@170+60 p:1;balcao 50x85x55+130 g3
+Armário de vassouras|0.0|armario 50x210x40 p:2
+Prateleiras de lavanderia|0.0|estante 80x120x30 n3 r=0
+Torre para máquina e secadora|0.2|livre 70x200x65 n1 r=0;armario 40x200x45+70 p:4
+Armário de produtos de limpeza|0.0|armario 70x150x35 d:4`,
+closet:`Módulo cabideiro duplo|0.4|livre 90x240x58 n0/C r=10
+Módulo de gavetas e prateleiras|0.4|livre 60x240x58 n4 r=10;gaveteiro 60x80x58 g4
+Closet linear 3,00 m aberto|0.5|livre 100x240x58 n0/C r=10;livre 80x240x58 n6 r=10;livre 120x240x58 n0/L r=10
+Closet com portas de correr|14.2|roupcorrer 300x250x62 c3/R #perfil
+Sapateira de closet|0.4|livre 80x200x35 n8 r=10
+Módulo de bolsas com nichos|0.6|estante 100x200x40 n4,n4
+Closet em L com ilha (frente)|0.5|livre 100x240x58 n0/C r=10;livre 100x240x58 n5 r=10;gaveteiro 100x90x60+220 g4
+Penteadeira de closet|0.17|escrivaninha 120x75x50 g2,n0,g2`,
+infantil:`Guarda-roupa infantil 2 portas|0.17|roupeiro 100x180x55 d:3/C
+Cômoda trocador|0.7|comoda 100x90x50 g4
+Estante de brinquedos baixa|0.8|estante 120x90x35 n1,n1,n1
+Escrivaninha infantil|0.7|escrivaninha 90x65x45 n0,35=g2
+Baú organizador com nichos|0.9|livre 90x45x40 n0,n0,n0 r=5
+Roupeiro juvenil de correr|0.8|roupcorrer 160x220x58 c2/R #perfil
+Estante alta de livros infantil|0.7|estante 60x150x30 n4
+Armário de brinquedos|0.17|armario 80x120x40 d:2`,
+entrada:`Sapateira de entrada|0.5|livre 80x100x35 d:4/S r=8
+Aparador de entrada|0.6|livre 100x80x35 g1,g1 r=10
+Banco com sapateira|0.4|livre 100x45x40 n1,n1 r=5
+Armário de hall com cabideiro|0.5|livre 90x210x40 n0/L,p:3 r=8
+Painel com nicho para chaves|0.4|livre 60x30x20@140 n0 r=0
+Sapateira alta|0.6|armario 60x180x35 d:8/S
+Móvel de entrada com espelho (nichos)|0.10|livre 120x85x35 p:1,g3,p:1 r=10`,
+gourmet:`Balcão gourmet 2,00 m|0.6|balcao 200x90x60 d:1,g3,d:1
+Balcão de churrasqueira|2.6|balcao 150x90x60 p:1,45=g3,p:1
+Aéreo gourmet com nichos|0.6|aereo 150x60x35@155 p:1,n1,p:1
+Bancada de bar|0.5|balcao 120x105x50 n2,d:1
+Adega com nichos|0.6|estante 60x180x40 n6
+Área gourmet completa|0.5|balcao 150x90x60 d:1,45=g3;balcao 120x90x60 g3,p:1;aereo 150x60x35@155 p:1,p:1;aereo 120x60x35@155+150 n1,p:1
+Armário de utensílios|0.6|armario 80x210x55 d:5`
+};
+function bibSec(tok){
+  let w=0, m=/^(\d+)=(.*)$/.exec(tok); if(m){w=+m[1]; tok=m[2]}
+  let int=null; m=/^(.*)\/([RCLS])$/.exec(tok); if(m){tok=m[1]; int=m[2]}
+  const s={w}; let x;
+  if((x=/^p([ED]?):(\d+)$/.exec(tok))){s.type="porta"; s.n=+x[2]; if(x[1]) s.hinge=x[1]}
+  else if((x=/^d:(\d+)$/.exec(tok))){s.type="porta2"; s.n=+x[1]}
+  else if((x=/^g(\d+)$/.exec(tok))){s.type="gavetas"; s.n=+x[1]}
+  else if((x=/^n(\d+)$/.exec(tok))){s.type="nicho"; s.n=+x[1]}
+  else if((x=/^v(\d+)$/.exec(tok))){s.type="pgav"; s.n=+x[1]; s.lv=1}
+  else if((x=/^c(\d)$/.exec(tok))){s.type="correr"; s.lv=+x[1]}
+  else return null;
+  if(int==="R") s.int=[{t:"gavetas",h:54,n:3},{t:"cabide",h:0},{t:"prat",h:40,n:0}];
+  if(int==="C") s.int=[{t:"cabide",h:0},{t:"prat",h:40,n:0}];
+  if(int==="L") s.int=[{t:"cabide",h:0}];
+  if(int==="S") s.n=Math.max(s.n,4);
+  return s;
+}
+function bibParse(line,cat,i){
+  const [nome,cores,corpo]=line.split("|"); const [fb,ff]=cores.split(".").map(Number);
+  if(corpo.startsWith("kit:")) return {id:cat+i,cat,nome,kit:corpo.slice(4),fb,ff};
+  const mods=corpo.split(";").map(t=>{
+    const p=t.trim().split(/\s+/), tk=TPL[p[0]]?p[0]:"livre", d=/^(\d+)x(\d+)x(\d+)(?:@(\d+))?(?:\+(-?\d+))?$/.exec(p[1]);
+    const o={W:+d[1],H:+d[2],D:+d[3],elev:+(d[4]||0)}; if(d[5]!==undefined) o.x=+d[5];
+    for(const q of p.slice(2)){
+      if(q[0]==="#") o.pull=q.slice(1)==="toque"?"nenhum":q.slice(1);
+      else if(/^r=\d+$/.test(q)) o.plinth=+q.slice(2);
+      else o.secs=q.split(",").map(bibSec).filter(Boolean);
+    }
+    return [tk,o];
+  });
+  return {id:cat+i,cat,nome,mods,fb,ff};
+}
+let BIB=null;
+function bibLista(){
+  if(BIB) return BIB; BIB=[];
+  for(const [cat] of BIB_CATS) BIB_SRC[cat].split("\n").map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{try{BIB.push(bibParse(l,cat,i+1))}catch(e){console.warn("biblioteca",l,e)}});
+  return BIB;
+}
+/* monta os móveis do modelo: os de baixo lado a lado, os aéreos (a 1 m ou mais do piso) lado a lado por cima */
+function bibMods(e,x0){
+  if(e.kit){const K=KITS[e.kit]; return K.mods.map(([tk,o])=>{const m=makeModule(tk,Object.assign({},JSON.parse(JSON.stringify(o)),{x:x0+(o.x||0),fb:e.fb,ff:e.ff})); if(/aereo/.test(tk)||(o.elev||0)>0) m.plinth=o.plinth??0; return m})}
+  const cur={lo:0,up:0};
+  return e.mods.map(([tk,o])=>{
+    const k=o.elev>=100?"up":"lo", x=o.x!==undefined?o.x:cur[k];
+    const m=makeModule(tk,Object.assign({},JSON.parse(JSON.stringify(o)),{name:e.mods.length>1?TPL[tk].name:e.nome,x:x0+x,fb:e.fb,ff:e.ff}));
+    if(o.plinth===undefined&&(tk==="aereo"||o.elev>0)) m.plinth=0;
+    if(o.x===undefined) cur[k]=x+o.W; return m;
+  });
+}
+function bibInfo(e){
+  const ms=bibMods(e,0); let x0=1e9,x1=-1e9,top=0,bot=1e9,d=0;
+  for(const m of ms){x0=Math.min(x0,m.x); x1=Math.max(x1,m.x+m.W); top=Math.max(top,-m.y); bot=Math.min(bot,-(m.y+m.H)); d=Math.max(d,m.D)}
+  const A={mods:ms.length,W:x1-x0,H:top-Math.min(bot,top),D:d};
+  let pecas=0, portas=0, gav=0;
+  for(const m of ms){const g=modGeom(m); pecas+=g.parts.reduce((a,p)=>a+(+p.q||0),0); portas+=g.holes.filter(x=>x.kind==="hinge").length; gav+=g.hw.slide||0}
+  A.nivel=ms.length>=4||pecas>=60?"Completo":ms.length>=2||pecas>=25?"Médio":"Simples";
+  A.horas=Math.max(.5,Math.round((pecas*HORAS_MIN.peca+ms.length*HORAS_MIN.movel+portas*HORAS_MIN.porta+gav*HORAS_MIN.gaveta)/30)/2);
+  return Object.assign(A,{ms});
+}
+/* vista de frente em miniatura, com as cores do modelo */
+function bibSvg(ms){
+  const R=[]; let x0=1e9,x1=-1e9,y1=-1e9;
+  for(const m of ms){const g=modGeom(m), ox=m.x*10, oy=(-(m.y+m.H))*10, fb=(FIN[m.fb]||FIN[0])[1], ff=(FIN[m.ff]||FIN[0])[1];
+    for(const r of g.r2d){if(r.int) continue; const a=ox+r.x, b=oy+r.y+r.h; R.push([a,b,r.w,r.h,r.fill==="front"?ff:r.fill==="body"?fb:r.fill==="ink"?"#3a3f47":r.fill==="groove"?"#6a645d":"none"]); x0=Math.min(x0,a); x1=Math.max(x1,a+r.w); y1=Math.max(y1,b)}}
+  if(!R.length) return "";
+  const W=x1-x0||1, H=y1||1, pad=Math.max(W,H)*.04;
+  return `<svg viewBox="${(x0-pad).toFixed(0)} ${(-pad).toFixed(0)} ${(W+2*pad).toFixed(0)} ${(H+2*pad).toFixed(0)}" aria-hidden="true" preserveAspectRatio="xMidYMid meet" style="stroke:#3a3f47;stroke-width:${(Math.max(W,H)/160).toFixed(1)}">`+
+    R.map(([a,b,rw,rh,f])=>`<rect x="${a.toFixed(0)}" y="${(y1-b).toFixed(0)}" width="${rw.toFixed(0)}" height="${rh.toFixed(0)}" fill="${f}"/>`).join("")+"</svg>";
+}
+const BIB_FAV="automarcen-favoritos";
+function bibFavs(){try{return new Set(JSON.parse(lsGet(BIB_FAV)||"[]"))}catch(_){return new Set()}}
+function showBiblioteca(){
+  const L=bibLista(), info=new Map(), favs=bibFavs(); let cat="", q="", tam="", niv="", soFav=false;
+  const inf=e=>{if(!info.has(e.id)) info.set(e.id,bibInfo(e)); return info.get(e.id)};
+  const lista=()=>L.filter(e=>{
+    if(soFav&&!favs.has(e.id)) return false; if(cat&&e.cat!==cat) return false;
+    if(q&&!e.nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)) return false;
+    const a=inf(e); if(tam==="p"&&a.W>100) return false; if(tam==="m"&&(a.W<=100||a.W>200)) return false; if(tam==="g"&&a.W<=200) return false;
+    if(niv&&a.nivel!==niv) return false; return true});
+  const card=e=>{const a=inf(e), fav=favs.has(e.id); return `<div class="bibc"><button class="bibins" data-bi="${e.id}" aria-label="Inserir ${esc(e.nome)}"><span class="bibimg">${bibSvg(a.ms)}</span><b>${esc(e.nome)}</b><span class="note">${fmtL(a.W)} × ${fmtL(a.H)} × ${fmtL(a.D)} ${P.unit} · ${a.nivel} · ~${num(a.horas,1)} h</span></button><button class="bibfav" data-bf="${e.id}" aria-pressed="${fav}" aria-label="${fav?"Tirar dos":"Pôr nos"} favoritos: ${esc(e.nome)}" title="Favorito">${fav?"★":"☆"}</button></div>`};
+  const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-${k}="${v}" aria-pressed="${v===cur}">${l}</button>`).join("")}</div>`;
+  dlg(`<h2>Biblioteca de modelos</h2><p class="note">${L.length} projetos de referência feitos para o AutoMarcen. Toque para inserir; depois ajuste medidas, vãos e cores no painel. Sempre confira as medidas no local antes de cortar.</p>
+    <div class="bibf"><input class="in" id="bQ" type="search" placeholder="Buscar: roupeiro, rack, gabinete…" aria-label="Buscar modelo">
+    <div class="bibcats" role="group" aria-label="Categoria">${[["","Todos"],...BIB_CATS].map(([k,l])=>`<button class="chip" data-bc="${k}" aria-pressed="${k===cat}">${l}${k?` <small>${L.filter(e=>e.cat===k).length}</small>`:""}</button>`).join("")}<button class="chip" data-bfo="1" aria-pressed="false">★ Favoritos</button></div>
+    <div class="r2"><div class="f"><span class="lb">Largura</span>${seg("bt",[["","Todas"],["p","Até 1 m"],["m","1 a 2 m"],["g","Mais de 2 m"]],tam)}</div>
+    <div class="f"><span class="lb">Nível</span>${seg("bn",[["","Todos"],["Simples","Simples"],["Médio","Médio"],["Completo","Completo"]],niv)}</div></div></div>
+    <div class="bibl" id="bL" aria-live="polite"></div>
+    <div class="row act"><button class="btn ghost" data-x>Fechar</button></div>`,el=>{
+    const draw=()=>{const ls=lista(); $("#bL",el).innerHTML=ls.length?ls.map(card).join(""):`<p class="note">Nenhum modelo com esses filtros.</p>`};
+    draw();
+    $("#bQ",el).addEventListener("input",e=>{q=e.target.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); draw()});
+    el.addEventListener("click",e=>{
+      const t=e.target.closest("button"); if(!t) return; const d=t.dataset;
+      if(d.bc!==undefined){cat=d.bc; $$("[data-bc]",el).forEach(b=>b.setAttribute("aria-pressed",b===t)); draw()}
+      else if(d.bfo){soFav=!soFav; t.setAttribute("aria-pressed",soFav); draw()}
+      else if(d.bt!==undefined){tam=d.bt; $$("[data-bt]",el).forEach(b=>b.setAttribute("aria-pressed",b===t)); draw()}
+      else if(d.bn!==undefined){niv=d.bn; $$("[data-bn]",el).forEach(b=>b.setAttribute("aria-pressed",b===t)); draw()}
+      else if(d.bf){favs.has(d.bf)?favs.delete(d.bf):favs.add(d.bf); lsSet(BIB_FAV,JSON.stringify([...favs])); const on=favs.has(d.bf); t.setAttribute("aria-pressed",on); t.textContent=on?"★":"☆"; if(soFav) draw()}
+      else if(d.bi) bibInserir(L.find(x=>x.id===d.bi));
+    });
+    $("[data-x]",el).onclick=closeDlg;
+  },"bib");
+}
+function bibInserir(e){
+  if(!e) return; if(e.kit) return insertKit(e.kit,e.nome);
+  const mods=P.items.filter(i=>i.t==="mod"), x0=mods.length?Math.max(...mods.map(m=>m.x+m.W))+30:0;
+  const ms=bibMods(e,x0); pushUndo(); for(const m of ms) P.items.push(m);
+  sel=new Set(ms.map(m=>m.id)); closeDlg(); setView("draw"); setTool("select"); afterEdit(); updCtx(); fit();
+  toast(`${e.nome} inserido. Ajuste as medidas no painel`);
+}
 /* ===================== diálogos ===================== */
 let openDlg=null;
 function dlg(html,mount,kind){
@@ -2034,13 +2291,14 @@ function showInsert(){
       <label class="f"><span class="lb">Altura do piso</span>${uIn("E",toU(t.elev)).replace('data-k="E"','id="iE"')}</label></div>`};
   dlg(`<h2>Inserir móvel</h2>
     <div class="quick2"><button class="btn" data-photo><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Croqui por foto</button><button class="btn" data-voice><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Falar ou escrever</button></div>
+    <button class="btn bibopen" data-bib><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6zM10 8h4M10 16h4"/></svg>Biblioteca de modelos: 100 projetos por categoria</button>
     <p>Ou escolha um modelo. Depois você ajusta vãos, portas, gavetas e acabamentos no painel.</p>
     <div class="tpls">${Object.keys(TPL).map(k=>`<button class="tpl" data-t="${k}" aria-pressed="${k===cur}"><svg viewBox="0 0 56 48">${TPL_ICON[k]}</svg>${TPL[k].name}</button>`).join("")}${Object.keys(KITS).map(k=>`<button class="tpl" data-t="kit_${k}" aria-pressed="false"><svg viewBox="0 0 56 48">${TPL_ICON["kit_"+k]}</svg>${KITS[k].name}</button>`).join("")}</div>
     <div id="iCom">${typeof mdBotoes==="function"?mdBotoes():""}</div>
     <div id="iForm">${form(cur)}</div>
     <div class="row act"><button class="btn ghost" data-x>Cancelar</button><button class="btn pri" data-ok>Inserir</button></div>`,el=>{
     el.addEventListener("click",e=>{const b=e.target.closest(".tpl[data-t]"); if(!b) return; cur=b.dataset.t; $$("[data-t]",el).forEach(x=>x.setAttribute("aria-pressed",x===b)); $("#iForm",el).innerHTML=form(cur)});
-    $("[data-x]",el).onclick=closeDlg; $("[data-photo]",el).onclick=showPhoto; $("[data-voice]",el).onclick=showVoice;
+    $("[data-x]",el).onclick=closeDlg; $("[data-bib]",el).onclick=showBiblioteca; $("[data-photo]",el).onclick=showPhoto; $("[data-voice]",el).onclick=showVoice;
     $("[data-ok]",el).onclick=()=>{
       if(cur.startsWith("kit_")) return insertKit(cur.slice(4),$("#iN",el).value.trim());
       const g=id=>parseN($(id,el).value)/U();
@@ -2517,8 +2775,37 @@ function renderParts(){
     ${A.parts.map(p=>`<tr><td class="code"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${modHue(p.mi)};margin-right:6px"></span>${p.code}</td><td>${esc(p.name)}</td><td>${esc(p.mod)}</td><td class="n">${p.q}</td><td class="n">${p.L}</td><td class="n">${p.W}</td><td>${esc(p.fin!=null?(FIN[p.fin]?.[0]||mt[p.mat].name):mt[p.mat].name)}</td><td class="n">${num(p.edge*p.q,2)}</td></tr>`).join("")}
   </tbody></table></div><p class="note" style="margin-top:8px">Medidas em milímetros. Comprimento × largura da peça acabada.</p></div>
   ${holesHTML(A)}
+  ${montagemHTML(A)}
   ${grs.map(g=>`<div class="card"><h2>${esc(g.label)}${g.fin==null?": "+esc(g.mt.name):""}</h2><div class="sheets">${plan[g.key].sheets.map((sh,i)=>`<div class="sheetc"><div class="cap"><span>Chapa ${i+1} de ${plan[g.key].sheets.length}</span><span>${sh.pieces.length} peças · ${Math.round(sh.pieces.reduce((a,p)=>a+p.w*p.h,0)/(S.w*S.h)*100)}%</span></div>${sheetSVG(sh,S)}</div>`).join("")}</div></div>`).join("")}`;
 }
+/* montagem passo a passo de cada móvel, montada a partir das peças que ele tem.
+   Os códigos são os mesmos da lista de corte e das etiquetas das chapas. */
+function montagemSteps(ps,m,A,mi){
+  const by=re=>ps.filter(p=>re.test(p.name)), cods=l=>l.map(p=>p.code+(p.q>1?` (${p.q}×)`:"")).join(", ");
+  const has=re=>by(re).length>0, st=[];
+  const lat=by(/^Lateral$/), base=by(/^Base$/), tampo=by(/^Tampo$/), div=by(/^Divisória$/), pf=by(/^Prateleira fixa$/), pr=by(/^Prateleira$/), fundo=by(/^Fundo$/), rod=by(/^Rodapé$/);
+  const gav=by(/gaveta/i), portas=by(/^Porta(?! de correr)/), correr=by(/^Porta de correr$/), hs=A.holes.filter(h=>h.mi===mi);
+  st.push(`Separe as peças deste móvel: ${cods(ps)}. Confira as medidas e a fita de borda antes de começar.`);
+  if(hs.length) st.push(`Faça a furação (veja o quadro de furação acima): ${hs.some(h=>h.kind==="hinge")?"copos das dobradiças nas portas, ":""}${hs.some(h=>h.kind!=="hinge")?"linhas de furos das corrediças nas laterais e divisórias, ":""}cavilhas ou parafusos das junções.`);
+  if(lat.length||base.length) st.push(`Monte a caixa deitada: fixe as laterais (${cods(lat)||"—"}) na base (${cods(base)||"—"})${tampo.length?` e no tampo (${cods(tampo)})`:""}. Use esquadro em cada canto.`);
+  if(div.length||pf.length) st.push(`Coloque ${div.length?`as divisórias (${cods(div)})`:""}${div.length&&pf.length?" e ":""}${pf.length?`as prateleiras fixas (${cods(pf)})`:""}, conferindo o vão de cada lado.`);
+  if(fundo.length) st.push(`Meça as diagonais da caixa (precisam ser iguais) e só então pregue ou parafuse o fundo (${cods(fundo)}). O fundo trava o esquadro.`);
+  if(rod.length) st.push(`Fixe o rodapé (${cods(rod)}) recuado na frente${m.plinth?`, com ${fmtL(m.plinth)} ${P.unit} de altura`:""}.`);
+  if(gav.length) st.push(`Monte as gavetas (${cods(gav)}): laterais, frente/traseira e fundo. Instale as corrediças na caixa e nas gavetas e encaixe, depois fixe as frentes alinhadas.`);
+  if(portas.length) st.push(`Fixe as dobradiças nas portas (${cods(portas)}), pendure na caixa e regule as folgas (cerca de 2 a 3 mm entre portas).`);
+  if(correr.length) st.push(`Instale os trilhos de porta de correr no tampo e na base e encaixe as folhas (${cods(correr)}). Regule as rodinhas para a porta correr reta.`);
+  if(has(/^Prateleira$/)) st.push(`Coloque os suportes e as prateleiras soltas (${cods(pr)}).`);
+  if(m.rods||/cabide/.test(JSON.stringify(m.secs))) st.push("Instale os tubos de cabide com os suportes.");
+  st.push(`Coloque os puxadores${m.pull==="nenhum"?" ou fechos toque":""}, leve o móvel ao lugar, nivele e fixe na parede${m.elev?" (móvel suspenso: use buchas e parafusos adequados ao peso e à parede)":""}.`);
+  return st;
+}
+function montagemHTML(A){
+  if(!A.mods.length) return "";
+  return `<div class="card"><h2>Montagem passo a passo</h2><p class="note" style="margin-bottom:10px">Roteiro de montagem de cada móvel, com os códigos das peças. É um guia geral: siga também as instruções dos fabricantes das ferragens.</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn sm" data-mont="expl">Ver na vista explodida</button></div>
+    ${A.mods.map((m,mi)=>{const ps=A.parts.filter(p=>p.mi===mi); return `<details class="mont"${mi===0?" open":""}><summary><b>${esc(m.name)}</b> · ${fmtL(m.W)} × ${fmtL(m.H)} × ${fmtL(m.D)} ${P.unit}</summary><ol>${montagemSteps(ps,m,A,mi).map(t=>`<li>${esc(t)}</li>`).join("")}</ol></details>`}).join("")}</div>`;
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-mont=expl]")){setView("3d"); if(!expl3D){expl3D=true; const b=$("#bExpl"); if(b) b.setAttribute("aria-pressed","true"); need3D=true}}});
 /* furação: dobradiças (caneco Ø35), corrediças (sistema 32) e cavilhas das junções */
 const hingeYs=(h,n)=>{if(n<=1) return [Math.round(h/2)]; const a=100,b=h-100; return Array.from({length:n},(_,k)=>Math.round(a+(b-a)*k/(n-1)))};
 function doorHoleSVG(w,h,side,ys){
@@ -2570,6 +2857,14 @@ function quote(){
   const mat=lines.reduce((a,l)=>a+l.v,0), labor=+B.labor||0, inst=+B.install||0, base=mat+labor+inst, margin=base*(+B.margin||0)/100;
   return {A,pc,lines,missing,mat,labor,inst,base,margin,total:base+margin};
 }
+/* horas de produção estimadas: corte, fita e furação por peça + montagem por móvel, porta, gaveta e folha de correr.
+   É um ponto de partida; o marceneiro ajusta ao ritmo da oficina dele. */
+const HORAS_MIN={peca:6,movel:40,porta:15,gaveta:25,correr:30};
+function prodHours(A){
+  const pecas=A.parts.reduce((a,p)=>a+(+p.q||0),0), portas=A.holes.filter(h=>h.kind==="hinge").length;
+  const min=pecas*HORAS_MIN.peca+A.mods.length*HORAS_MIN.movel+portas*HORAS_MIN.porta+A.hw.slide*HORAS_MIN.gaveta+A.hw.track*HORAS_MIN.correr;
+  return {h:Math.max(.5,Math.round(min/30)/2),pecas,portas,gavetas:A.hw.slide,correr:A.hw.track,mods:A.mods.length};
+}
 /* preços em branco: avisa antes de mandar um total incompleto para o cliente */
 function missingText(Q){return Q.missing.map(l=>l.k.startsWith("m:")?"chapa "+l.l:l.l.toLowerCase()).join(", ")}
 function checkPrices(Q,what){
@@ -2619,14 +2914,23 @@ function renderQuote(){
         <label class="f"><span class="lb">Porta de correr (kit por folha)</span>${money("track",B.track)}</label>
         <label class="f"><span class="lb">Perfil puxador (por metro)</span>${money("perfil",B.perfil)}</label>
         <label class="f"><span class="lb">Fecho toque (unidade)</span>${money("push",B.push)}</label></div></div>
-      <div class="card"><h2>Serviço e margem</h2><div class="r3">
+      <div class="card"><h2>Serviço e margem</h2><div id="qHoras"></div><div class="r3">
         <label class="f"><span class="lb">Mão de obra</span>${money("labor",B.labor)}</label>
         <label class="f"><span class="lb">Instalação e frete</span>${money("install",B.install)}</label>
         <label class="f"><span class="lb">Margem</span><div class="unit"><input class="in n" data-q="margin" value="${B.margin}" inputmode="decimal"><em>%</em></div></label></div></div>
     </div>
     <div class="card sticky" id="qSum"></div>
   </div>`;
-  renderQSum();
+  renderQSum(); renderHoras(quote());
+}
+function renderHoras(Q){
+  const el=$("#qHoras"); if(!el) return; if(!Q.A.hasParts){el.innerHTML=""; return}
+  const E=prodHours(Q.A), B=P.budget, rate=+B.hourRate||0, val=Math.round(E.h*rate);
+  el.innerHTML=`<div class="horas"><p><b>Tempo de produção estimado: ${num(E.h,1)} h</b></p>
+    <p class="note">Conta ${E.pecas} peça${E.pecas>1?"s":""} (corte, fita e furação), ${E.mods} móve${E.mods>1?"is":"l"} para montar${E.portas?`, ${E.portas} porta${E.portas>1?"s":""}`:""}${E.gavetas?`, ${E.gavetas} gaveta${E.gavetas>1?"s":""}`:""}${E.correr?`, ${E.correr} folha${E.correr>1?"s":""} de correr`:""}. É uma estimativa: ajuste ao ritmo da sua oficina.</p>
+    <div class="row" style="align-items:flex-end"><label class="f" style="flex:1;min-width:140px"><span class="lb">Valor da sua hora</span>${money("hourRate",B.hourRate)}</label>
+    <button class="btn" data-qa="horas" ${rate?"":"disabled"} aria-describedby="hNote">Usar na mão de obra${rate?` (${brl(val)})`:""}</button></div>
+    <span class="note" id="hNote">${rate?`${num(E.h,1)} h × ${brl(rate)} = ${brl(val)}`:"Digite quanto vale a sua hora para calcular a mão de obra."}</span></div>`;
 }
 function renderQSum(){
   const Q=quote(), el=$("#qSum"); if(!el) return;
@@ -2650,10 +2954,21 @@ $("#quoteWrap").addEventListener("input",e=>{
   else if(d.m){ const m=P.mat[d.m]; if(d.mk==="name") m.name=e.target.value; else {const v=parseN(e.target.value); if(isFinite(v)) m[d.mk]=v; else if(d.mk==="price"&&!e.target.value.trim()) m.price=0; if(d.mk==="t"){touch(); dirty3D=true}} }
   else return;
   if(d.mk==="price") rememberPrice("m:"+d.m,P.mat[d.m].price);
-  else if(d.q&&["edge","hinge","slide","pull","rod","rodSup","track","perfil","push"].includes(d.q)) rememberPrice(d.q,B[d.q]);
-  save(); renderQSum();
+  else if(d.q&&["edge","hinge","slide","pull","rod","rodSup","track","perfil","push","hourRate"].includes(d.q)) rememberPrice(d.q,B[d.q]);
+  save(); renderQSum(); if(d.q==="hourRate") refreshHoras();
 });
-$("#quoteWrap").addEventListener("click",e=>{const a=e.target.closest("[data-qa]")?.dataset.qa; if(a==="pdf") exportPDF(); if(a==="copy") copySummary(); if(a==="client") sendClient(); const st=e.target.closest("[data-st]"); if(st) setStatus(st.dataset.st)});
+/* atualiza só o botão e a conta das horas, sem redesenhar o campo onde a pessoa está digitando */
+function refreshHoras(){
+  const Q=quote(), E=prodHours(Q.A), rate=+P.budget.hourRate||0, val=Math.round(E.h*rate), b=$("#quoteWrap [data-qa=horas]"), n=$("#hNote");
+  if(b){b.disabled=!rate; b.textContent="Usar na mão de obra"+(rate?` (${brl(val)})`:"")}
+  if(n) n.textContent=rate?`${num(E.h,1)} h × ${brl(rate)} = ${brl(val)}`:"Digite quanto vale a sua hora para calcular a mão de obra.";
+}
+function useHoras(){
+  const E=prodHours(quote().A), rate=+P.budget.hourRate||0; if(!rate) return;
+  P.budget.labor=Math.round(E.h*rate); save();
+  const i=$("#quoteWrap [data-q=labor]"); if(i) i.value=P.budget.labor; renderQSum(); toast(`Mão de obra: ${brl(P.budget.labor)} (${num(E.h,1)} h)`);
+}
+$("#quoteWrap").addEventListener("click",e=>{const a=e.target.closest("[data-qa]")?.dataset.qa; if(a==="horas") useHoras(); if(a==="pdf") exportPDF(); if(a==="copy") copySummary(); if(a==="client") sendClient(); const st=e.target.closest("[data-st]"); if(st) setStatus(st.dataset.st)});
 function summaryText(){
   const Q=quote(), B=P.budget;
   return [`*Orçamento: ${P.name}*`,B.client?`Cliente: ${B.client}`:"",`Data: ${new Date().toLocaleDateString("pt-BR")}`,"",
@@ -2677,42 +2992,68 @@ function waLink(kind){
 function setStatus(st){P.budget.status=st; P.budget.statusAt=Date.now(); save(); renderQuote()}
 function sceneData(){
   const out=[];
-  for(const m of P.items.filter(i=>i.t==="mod"&&visible(i))){
-    const g=modGeom(m), ox=m.x, oy=-(m.y+m.H), fb=(FIN[m.fb]||FIN[0])[1], ff=(FIN[m.ff]||FIN[0])[1];
+  P.items.filter(i=>i.t==="mod"&&visible(i)).forEach((m,mi)=>{
+    const g=modGeom(m), ox=m.x, oy=-(m.y+m.H);
     for(const b of g.boxes){
-      const hex=b.kind==="front"?ff:b.kind==="back"?"#d9d4cb":b.kind==="groove"?"#1f1d1b":b.kind==="metal"||b.kind==="rod"?"#a9adb3":fb;
+      const hex=b.kind==="front"?"f"+mi:b.kind==="back"?"#d9d4cb":b.kind==="groove"?"#1f1d1b":b.kind==="metal"||b.kind==="rod"?"#a9adb3":"b"+mi;
       const r=[+(ox+b.x/10).toFixed(2),+(oy+b.y/10).toFixed(2),+(b.z/10).toFixed(2),+(b.w/10).toFixed(2),+(b.h/10).toFixed(2),+(b.d/10).toFixed(2),hex,b.kind==="metal"||b.kind==="rod"?1:0];
       if(b.door) r.push("d"+m.id+b.door.id,+(ox+b.door.hx/10).toFixed(2),b.door.sign,+(g.D/10).toFixed(2));
       else if(b.drawer) r.push("g"+m.id+b.drawer,+(b.out/10).toFixed(2));
       else if(b.slide) r.push("s"+m.id+b.slide.id,+(b.slide.dx/10).toFixed(2));
       out.push(r);
     }
-  }
+  });
+  const R=P.room; // cômodo: parede do fundo e piso (as paredes laterais ficam só no app)
+  if(R&&R.on&&out.length){const x0=+R.x||0,W=+R.W||200,H=+R.H||260,D=+R.D||300;
+    out.push([x0,0,-1.2,W,H,1,(ROOM_WALL[R.wall]||ROOM_WALL[0])[1],0],[x0,-1,0,W,1,D,(ROOM_FLOOR[R.floor]||ROOM_FLOOR[0])[1],0])}
   return out;
 }
 function clientHTML(){
-  const Q=quote(), B=P.budget, data=JSON.stringify(sceneData()), ok=waLink("ok"), adj=waLink("adj");
+  const Q=quote(), B=P.budget, ok=waLink("ok"), adj=waLink("adj");
+  const data=JSON.stringify({r:sceneData(),m:Q.A.mods.map(m=>({n:m.name,b:+m.fb||0,f:+m.ff||0})),c:FIN.map(f=>[f[0],f[1]]),
+    ok:ok?decodeURIComponent(ok.split("text=")[1]||""):"",adj:adj?decodeURIComponent(adj.split("text=")[1]||""):"",wa:waNum()});
   const mods=Q.A.mods.map(m=>`<li><b>${esc(m.name)}</b> ${fmtL(m.W)} × ${fmtL(m.H)} × ${fmtL(m.D)} ${P.unit} · ${esc(FIN[m.fb]?.[0])} / ${esc(FIN[m.ff]?.[0])}</li>`).join("");
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(P.name)} · orçamento</title>
-<style>body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#15181c}header{padding:14px 16px;background:#fff;border-bottom:1px solid #e3e5e9}h1{margin:0;font-size:18px}p{margin:4px 0;color:#646a74}#v{height:58vh;min-height:300px;position:relative;background:#eef0f3}#v canvas{width:100%;height:100%;display:block;touch-action:none}#tg{position:absolute;right:10px;top:10px}main{padding:14px 16px;display:grid;gap:12px;max-width:720px;margin:auto}.card{background:#fff;border:1px solid #e3e5e9;border-radius:14px;padding:14px}.tot{font-size:22px;font-weight:700;color:#c24806}ul{margin:6px 0;padding-left:18px}a.b,button.b{display:block;text-align:center;padding:13px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid #cdd1d8;background:#fff;color:#15181c;font-size:15px}a.ok{background:#16a34a;border-color:#16a34a;color:#fff}.row{display:grid;gap:8px;grid-template-columns:1fr 1fr}#msg{text-align:center;color:#646a74}</style></head><body>
+<style>body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#15181c}header{padding:14px 16px;background:#fff;border-bottom:1px solid #e3e5e9}h1{margin:0;font-size:18px}p{margin:4px 0;color:#646a74}#v{height:58vh;min-height:300px;position:relative;background:#eef0f3}#v canvas{width:100%;height:100%;display:block;touch-action:none}#tg{position:absolute;right:10px;top:10px}#luz{position:absolute;left:10px;top:10px;display:flex;gap:4px}#luz .b{padding:7px 10px;font-size:13px}#luz .b[aria-pressed=true],.sw button[aria-pressed=true]{outline:3px solid #15181c;outline-offset:1px}.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.sw button{width:40px;height:40px;border-radius:50%;border:1px solid #9aa0a8;cursor:pointer;padding:0}.lb{font-size:13px;font-weight:600;color:#15181c;margin:8px 0 4px;display:block}select{font:inherit;padding:8px;border-radius:10px;border:1px solid #9aa0a8;width:100%;background:#fff;color:#15181c}h2{margin:0 0 4px;font-size:16px}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}main{padding:14px 16px;display:grid;gap:12px;max-width:720px;margin:auto}.card{background:#fff;border:1px solid #e3e5e9;border-radius:14px;padding:14px}.tot{font-size:22px;font-weight:700;color:#c24806}ul{margin:6px 0;padding-left:18px}a.b,button.b{display:block;text-align:center;padding:13px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid #cdd1d8;background:#fff;color:#15181c;font-size:15px}a.ok{background:#16a34a;border-color:#16a34a;color:#fff}.row{display:grid;gap:8px;grid-template-columns:1fr 1fr}#msg{text-align:center;color:#646a74}</style></head><body>
 <header><h1>${esc(P.name)}</h1><p>${B.client?"Para "+esc(B.client)+" · ":""}${new Date().toLocaleDateString("pt-BR")}</p></header>
-<div id="v"><canvas id="c"></canvas><button class="b" id="tg" style="padding:8px 12px">Abrir portas</button><p id="msg" style="position:absolute;inset:auto 0 10px;margin:0">Arraste para girar · dois dedos para aproximar</p></div>
-<main><div class="card"><p>Valor total</p><div class="tot">${brl(Q.total)}</div><ul>${mods}</ul>${B.notes?`<p>${esc(B.notes)}</p>`:""}</div>
-${ok?`<div class="row"><a class="b ok" href="${esc(ok)}">Aprovar</a><a class="b" href="${esc(adj)}">Pedir ajuste</a></div><p style="text-align:center;font-size:13px">Os botões abrem o WhatsApp com a mensagem pronta.</p>`:""}</main>
+<div id="v"><canvas id="c" aria-label="Móvel em 3D"></canvas><button class="b" id="tg" style="padding:8px 12px">Abrir portas</button><div id="luz" role="group" aria-label="Luz do ambiente"><button class="b" data-l="dia" aria-pressed="true">Dia</button><button class="b" data-l="tarde" aria-pressed="false">Tarde</button><button class="b" data-l="noite" aria-pressed="false">Noite</button></div><p id="msg" style="position:absolute;inset:auto 0 10px;margin:0">Arraste para girar · dois dedos para aproximar</p></div>
+<main><div class="card"><p>Valor total</p><div class="tot">${brl(Q.total)}</div><ul id="ml">${mods}</ul>${B.notes?`<p>${esc(B.notes)}</p>`:""}</div>
+<div class="card" id="cores"><h2>Teste as cores</h2><p>Toque numa cor para ver como fica. As medidas não mudam.</p>
+<label class="lb" for="sm">Móvel</label><select id="sm"></select>
+<p class="lb" id="lbB">Caixa (corpo do móvel)</p><div class="sw" id="swB" role="group" aria-labelledby="lbB"></div>
+<p class="lb" id="lbF">Portas e frentes</p><div class="sw" id="swF" role="group" aria-labelledby="lbF"></div>
+<p id="pick" aria-live="polite"></p><button class="b" id="rst" type="button">Voltar às cores do projeto</button>
+<p style="font-size:13px">As cores na tela são aproximadas e mudam com a tela e a luz. Uma cor diferente pode mudar o valor: o marceneiro confirma antes de fechar.</p></div>
+${ok?`<div class="row"><a class="b ok" id="aOk" href="${esc(ok)}">Aprovar</a><a class="b" id="aAdj" href="${esc(adj)}">Pedir ajuste</a></div><p style="text-align:center;font-size:13px">Os botões abrem o WhatsApp com a mensagem pronta.</p>`:""}</main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>
-<script>const D=${data.replace(/</g,"\\u003c")};
+<script>const P0=${data.replace(/</g,"\\u003c")},D=P0.r,CS=P0.m.map(m=>({b:m.b,f:m.f}));
 (function(){if(!window.THREE){document.getElementById("msg").textContent="Abra com internet para ver o 3D.";return}
 const cv=document.getElementById("c"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;
 const S=new THREE.Scene();S.background=new THREE.Color(0xeef0f3);const C=new THREE.PerspectiveCamera(32,1,1,5000),O=new THREE.OrbitControls(C,cv);O.enableDamping=true;O.maxPolarAngle=Math.PI*.495;
-S.add(new THREE.HemisphereLight(0xffffff,0x8d8577,.75));const L=new THREE.DirectionalLight(0xffffff,.8);L.position.set(-160,320,260);S.add(L);
+const HL=new THREE.HemisphereLight(0xffffff,0x8d8577,.75);S.add(HL);const L=new THREE.DirectionalLight(0xffffff,.8);L.position.set(-160,320,260);S.add(L);const LP=new THREE.PointLight(0xffc27a,0,0,2);S.add(LP);
 const G=new THREE.Group();S.add(G);const grp={},anim=[],mc={};
-for(const r of D){const[x,y,z,w,h,d,hex,met,key,a,b,c]=r;const k=hex+met;const mt=mc[k]||(mc[k]=new THREE.MeshStandardMaterial(met?{color:0xa9adb3,metalness:.85,roughness:.3}:{color:new THREE.Color(hex).convertSRGBToLinear(),roughness:.6}));
+for(const r of D){const[x,y,z,w,h,d,hex,met,key,a,b,c]=r;const k=hex+met,role=/^[bf]\\d/.test(hex);const mt=mc[k]||(mc[k]=new THREE.MeshStandardMaterial(met?{color:0xa9adb3,metalness:.85,roughness:.3}:{color:new THREE.Color(role?P0.c[CS[+hex.slice(1)][hex[0]]][1]:hex).convertSRGBToLinear(),roughness:hex[0]==="f"?.5:.6}));
 const ms=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.05,w),Math.max(.05,h),Math.max(.05,d)),mt);if(!met)ms.add(new THREE.LineSegments(new THREE.EdgesGeometry(ms.geometry),new THREE.LineBasicMaterial({color:0,transparent:true,opacity:.18})));
 let p=G,px=0,pz=0;if(key){if(!grp[key]){const g=new THREE.Group();G.add(g);grp[key]=g;if(key[0]==="d"){g.position.set(a,0,c);anim.push([g,"r",b])}else if(key[0]==="g")anim.push([g,"z",a]);else anim.push([g,"x",a])}p=grp[key];if(key[0]==="d"){px=a;pz=c}}
 ms.position.set(x+w/2-px,y+h/2,z+d/2-pz);p.add(ms)}
 const bx=new THREE.Box3().setFromObject(G),ce=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3());
 function fit(){const r=cv.getBoundingClientRect();R.setSize(r.width,r.height,false);C.aspect=r.width/r.height;C.updateProjectionMatrix();const vt=Math.tan(C.fov*Math.PI/360),dd=Math.max((sz.y+sz.z*.5)*1.2/(2*vt),Math.hypot(sz.x,sz.z)*1.15/(2*vt*C.aspect));const dir=new THREE.Vector3(-.5,.4,1).normalize();C.position.copy(ce).addScaledVector(dir,dd+sz.z/2);O.target.copy(ce);C.far=dd*10;C.updateProjectionMatrix()}
-fit();addEventListener("resize",fit);let open=0,v=0;document.getElementById("tg").onclick=e=>{open=1-open;e.target.textContent=open?"Fechar portas":"Abrir portas"};
+fit();addEventListener("resize",fit);
+const LZ={dia:[0xffffff,0x8d8577,.75,0xffffff,.8,[-160,320,260],0,0xeef0f3],tarde:[0xffe2c2,0x7a5a40,.55,0xffb36b,1,[320,120,220],0,0xf1dcc4],noite:[0x55637e,0x1c1a18,.3,0x9fb4d9,.1,[-160,320,260],1.3,0x1b2029]};
+document.querySelectorAll("#luz [data-l]").forEach(b=>b.onclick=()=>{const z=LZ[b.dataset.l];HL.color.setHex(z[0]);HL.groundColor.setHex(z[1]);HL.intensity=z[2];L.color.setHex(z[3]);L.intensity=z[4];L.position.set(ce.x+z[5][0],ce.y+z[5][1],ce.z+z[5][2]);LP.intensity=z[6];LP.position.set(ce.x,bx.max.y+50,bx.max.z+Math.max(90,sz.y*.8));S.background.setHex(z[7]);document.querySelectorAll("#luz [data-l]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+const sm=document.getElementById("sm"),nm=i=>P0.c[i][0];
+sm.innerHTML=(P0.m.length>1?'<option value="-1">Todos os móveis</option>':"")+P0.m.map((m,i)=>'<option value="'+i+'">'+m.n.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])+'</option>').join("");
+function sel(){const v=+sm.value;return v<0?P0.m.map((_,i)=>i):[v]}
+function paint(){for(const k in mc){if(!/^[bf]\\d/.test(k))continue;const i=+k.slice(1,-1);mc[k].color.set(P0.c[CS[i][k[0]]][1]).convertSRGBToLinear()}
+ const ix=sel();for(const r of ["b","f"]){const cur=CS[ix[0]][r];document.querySelectorAll("#sw"+r.toUpperCase()+" button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.c===cur&&ix.every(i=>CS[i][r]===cur))))}
+ const ch=CS.map((c,i)=>c.b!==P0.m[i].b||c.f!==P0.m[i].f?P0.m[i].n+": caixa "+nm(c.b)+", frentes "+nm(c.f):"").filter(Boolean);
+ document.getElementById("pick").textContent=ch.length?"Cores escolhidas: "+ch.join("; "):"";
+ const extra=ch.length?"\\nCores que escolhi: "+ch.join("; ")+".":"",a=document.getElementById("aOk"),j=document.getElementById("aAdj");
+ if(a)a.href="https://wa.me/"+P0.wa+"?text="+encodeURIComponent(P0.ok+extra);if(j)j.href="https://wa.me/"+P0.wa+"?text="+encodeURIComponent(P0.adj+extra)}
+for(const r of ["b","f"]){const w=document.getElementById("sw"+r.toUpperCase());w.innerHTML=P0.c.map((c,i)=>'<button type="button" data-c="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" title="'+c[0]+'"></button>').join("");
+ w.onclick=e=>{const b=e.target.closest("button");if(!b)return;for(const i of sel())CS[i][r]=+b.dataset.c;paint()}}
+sm.onchange=paint;document.getElementById("rst").onclick=()=>{P0.m.forEach((m,i)=>{CS[i].b=m.b;CS[i].f=m.f});paint()};paint();
+let open=0,v=0;document.getElementById("tg").onclick=e=>{open=1-open;e.target.textContent=open?"Fechar portas":"Abrir portas"};
 (function t(){v+=(open-v)*.12;for(const[g,k,a]of anim){if(k==="r")g.rotation.y=-a*v*1.75;else g.position[k]=v*a}O.update();R.render(S,C);requestAnimationFrame(t)})()})();<\/script></body></html>`;
 }
 async function sendClient(){
@@ -2879,6 +3220,7 @@ async function orgExport(){
 }
 /* ===================== 3D ===================== */
 let T=null, dirty3D=true, open3D=false, openV=0, loop3D=false, need3D=true;
+let expl3D=false, explV=0, xray3D=false, luz3D="normal";
 function init3D(){
   if(T) return T; if(!window.THREE) return null;
   const canvas=$("#c3d");
@@ -2887,14 +3229,15 @@ function init3D(){
   renderer.outputEncoding=THREE.sRGBEncoding;
   const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(32,1,1,5000);
   const controls=new THREE.OrbitControls(camera,canvas); controls.enableDamping=true; controls.dampingFactor=.12; controls.maxPolarAngle=Math.PI*.495;
-  scene.add(new THREE.HemisphereLight(0xffffff,0x8d8577,.72));
+  const hemi=new THREE.HemisphereLight(0xffffff,0x8d8577,.72); scene.add(hemi);
   const sun=new THREE.DirectionalLight(0xffffff,.78); sun.position.set(-160,320,260); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0004;
   Object.assign(sun.shadow.camera,{left:-400,right:400,top:400,bottom:-400,near:1,far:1200}); scene.add(sun); scene.add(sun.target);
   const fill=new THREE.DirectionalLight(0xffffff,.25); fill.position.set(200,120,180); scene.add(fill);
+  const lamp=new THREE.PointLight(0xffc27a,0,0,2); scene.add(lamp); // luminária da noite
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.16})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
   const wall=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.08})); wall.position.z=-.5; wall.receiveShadow=true; scene.add(wall);
   const group=new THREE.Group(); scene.add(group);
-  T={renderer,scene,camera,controls,group,doors:[],drawers:[],sun};
+  T={renderer,scene,camera,controls,group,doors:[],drawers:[],sun,hemi,fill,lamp};
   new ResizeObserver(()=>size3D()).observe(canvas.parentElement);
   return T;
 }
@@ -2933,7 +3276,7 @@ function build3D(){
   const mods=P.items.filter(i=>i.t==="mod"&&visible(i));
   for(const m of mods){
     const g=modGeom(m), ox=m.x, oy=-(m.y+m.H), fb=(FIN[m.fb]||FIN[0])[1], ff=(FIN[m.ff]||FIN[0])[1];
-    const doors={}, drawers={};
+    const doors={}, drawers={}, first=t.group.children.length;
     for(const b of g.boxes){
       const hex=b.kind==="front"?ff:b.kind==="back"?"#d9d4cb":b.kind==="groove"?"#1f1d1b":fb;
       let geo;
@@ -2956,6 +3299,8 @@ function build3D(){
         mesh.position.set(wx,wy,wz); grp.add(mesh);
       } else { mesh.position.set(wx,wy,wz); t.group.add(mesh) }
     }
+    addHardware(g,doors,drawers);
+    markExplode(t.group.children.slice(first),{x:ox+g.W/20,y:oy+g.H/20,z:g.D/20},g);
   }
   // desenho 2D na parede (linhas, retângulos, círculos, traços) e retângulos com profundidade como sólidos
   const pos=[], cols=[], tmp=new THREE.Color();
@@ -2987,7 +3332,69 @@ function build3D(){
   const solids=P.items.some(i=>i.t==="rect"&&visible(i)&&+i.dep>0);
   show3DEmpty(mods.length||solids||pos.length?null:"empty");
   $("#b3d").hidden=!sketch;
-  dirty3D=false; applyOpen(); need3D=true; return true;
+  for(const o of t.group.children) if(!o.userData.base) o.userData.base=o.position.clone();
+  buildRoom(t);
+  dirty3D=false; applyXray(); applyLuz(); applyOpen(); need3D=true; return true;
+}
+/* ferragens para o raio-X: copos de dobradiça nas portas e trilhos das corrediças nas gavetas.
+   Ficam escondidas na vista normal e aparecem quando o raio-X está ligado. */
+function addHardware(g,doors,drawers){
+  const mt=mat3("#a9adb3","metal"), used=new Set();
+  for(const h of g.holes||[]){
+    if(h.kind!=="hinge") continue;
+    const grp=Object.values(doors).find(d=>!used.has(d)&&d.children.length&&Math.abs(d.children[0].geometry.parameters.height-h.h/10)<.2&&Math.abs(d.children[0].geometry.parameters.width-h.lw/10)<.2);
+    if(!grp) continue; used.add(grp);
+    const leaf=grp.children[0], lp=leaf.position, pr=leaf.geometry.parameters, lw=pr.width, lh=pr.height, ld=pr.depth, sg=grp.userData.sign;
+    const ys=typeof hingeYs==="function"?hingeYs(Math.round(h.h),h.n):[h.h/2];
+    const xs=sg>0?lp.x-lw/2+2.25:lp.x+lw/2-2.25;
+    for(const y of ys){
+      const cup=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.75,1.2,20),mt); cup.rotation.x=Math.PI/2;
+      cup.position.set(xs,lp.y-lh/2+y/10,lp.z-ld/2-.5); cup.userData.hw=1; cup.visible=false; grp.add(cup);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.6,4.5),mt); arm.position.set(xs-sg*1.6,lp.y-lh/2+y/10,lp.z-ld/2-2.6); arm.userData.hw=1; arm.visible=false; grp.add(arm);
+    }
+  }
+  for(const grp of Object.values(drawers)){
+    const b=new THREE.Box3(); grp.children.forEach(c=>b.expandByObject(c)); if(b.isEmpty()) continue;
+    const L=Math.max(5,(b.max.z-b.min.z)-3);
+    for(const x of [b.min.x-.65,b.max.x+.65]){
+      const r=new THREE.Mesh(new THREE.BoxGeometry(1.2,3.5,L),mt); r.position.set(x,b.min.y+2.5,b.min.z+L/2); r.userData.hw=1; r.visible=false; grp.add(r);
+    }
+  }
+}
+/* vista explodida: cada peça se afasta do centro do móvel; portas, gavetas e folhas de correr vão para a frente */
+function markExplode(objs,c,g){
+  const k=.55;
+  for(const o of objs){
+    const b=new THREE.Box3(); o.traverse(x=>{if(x.isMesh&&!x.userData.hw) b.expandByObject(x)}); if(b.isEmpty()) continue;
+    const p=b.getCenter(new THREE.Vector3()), front=o.userData.sign!==undefined||o.userData.out!==undefined||o.userData.dx!==undefined;
+    o.userData.ex=new THREE.Vector3((p.x-c.x)*k,(p.y-c.y)*k,front?Math.max(14,g.D/10*.7):(p.z-c.z)*k);
+  }
+}
+function applyXray(){
+  if(!T) return; need3D=true;
+  T.group.traverse(o=>{
+    if(o.userData.hw){o.visible=xray3D; return}
+    if(!o.isMesh||!o.material||o.material.metalness>.5) return;
+    const m=o.material; m.transparent=xray3D; m.opacity=xray3D?.2:1; m.depthWrite=!xray3D; m.needsUpdate=true;
+    o.castShadow=!xray3D;
+  });
+}
+/* luz do ambiente: manhã (clara e fria), tarde (quente e baixa), noite (escura, com luminária) */
+const LUZ={
+  normal:{hemi:[0xffffff,0x8d8577,.72],sun:[0xffffff,.78,[-160,320,260]],fill:.25,lamp:0,bg:""},
+  manha:{hemi:[0xeef5ff,0x9aa3a8,.82],sun:[0xfff6e8,.95,[-280,240,300]],fill:.3,lamp:0,bg:"linear-gradient(#e6effa,#f6f4ef)"},
+  tarde:{hemi:[0xffe2c2,0x7a5a40,.55],sun:[0xffb36b,1,[320,120,220]],fill:.12,lamp:0,bg:"linear-gradient(#f3cfa6,#efe1cf)"},
+  noite:{hemi:[0x55637e,0x1c1a18,.3],sun:[0x9fb4d9,.1,[-160,320,260]],fill:.05,lamp:1.3,bg:"linear-gradient(#161c28,#2a2520)"}
+};
+function applyLuz(){
+  if(!T) return; need3D=true; const L=LUZ[luz3D]||LUZ.normal;
+  T.hemi.color.setHex(L.hemi[0]); T.hemi.groundColor.setHex(L.hemi[1]); T.hemi.intensity=L.hemi[2];
+  T.sun.color.setHex(L.sun[0]); T.sun.intensity=L.sun[1]; T.fill.intensity=L.fill; T.lamp.intensity=L.lamp;
+  const c=T.sun.target.position; T.sun.position.set(c.x+L.sun[2][0],c.y+L.sun[2][1],c.z+L.sun[2][2]);
+  const box=new THREE.Box3().setFromObject(T.group);
+  if(!box.isEmpty()){const cc=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3()); T.lamp.position.set(cc.x+sz.x*.15,box.max.y+50,box.max.z+Math.max(90,sz.y*.8))}
+  const st=$("#v-3d .stage"); if(st) st.style.background=roomPhoto?`center/cover no-repeat url(${roomPhoto})`:L.bg;
+  $$("[data-luz]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.luz===luz3D)));
 }
 function show3DEmpty(kind){
   const e=$("#e3d"), b=$("#e3dBody"); if(!kind){e.hidden=true; return}
@@ -2997,7 +3404,9 @@ function show3DEmpty(kind){
     :`<h3>Nenhum móvel no projeto</h3><p>O 3D mostra os móveis do projeto. Insira um modelo pronto${drawn?" ou transforme o armário que você desenhou em móvel":""}.</p><div class="row" style="justify-content:center"><button class="btn pri" data-go="insert">Inserir móvel</button>${drawn?`<button class="btn" data-go="conv">Gerar do desenho</button>`:""}</div>`;
   e.hidden=false;
 }
-function applyOpen(){if(!T) return; need3D=true; for(const d of T.doors) d.rotation.y=-d.userData.sign*openV*1.75; for(const d of T.drawers) d.position.z=openV*d.userData.out; for(const d of T.slides||[]) d.position.x=openV*d.userData.dx}
+function applyOpen(){if(!T) return; need3D=true;
+  for(const o of T.group.children){const b=o.userData.base; if(!b) continue; o.position.copy(b); if(o.userData.ex&&explV) o.position.addScaledVector(o.userData.ex,explV)}
+  for(const d of T.doors) d.rotation.y=-d.userData.sign*openV*1.75; for(const d of T.drawers) d.position.z+=openV*d.userData.out; for(const d of T.slides||[]) d.position.x+=openV*d.userData.dx}
 function cam3D(kind){ need3D=true;
   if(!T) return; const box=new THREE.Box3().setFromObject(T.group); if(box.isEmpty()) return;
   const c=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3());
@@ -3010,28 +3419,85 @@ function cam3D(kind){ need3D=true;
 }
 function tick3D(){
   if(curView!=="3d"){loop3D=false; return}
-  const target=open3D?1:0;
-  if(Math.abs(openV-target)>.002){openV+=matchMedia("(prefers-reduced-motion: reduce)").matches?(target-openV):(target-openV)*.14; applyOpen()}
+  const target=open3D?1:0, et=expl3D?1:0, rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moving=Math.abs(openV-target)>.002||Math.abs(explV-et)>.002;
+  if(moving){openV+=rm?(target-openV):(target-openV)*.14; explV+=rm?(et-explV):(et-explV)*.12; applyOpen()}
   // desenha só quando algo muda (girar, abrir portas, trocar o projeto): poupa bateria e deixa o celular leve
   const moved=T.controls.update();
-  if(moved||need3D||Math.abs(openV-target)>.002){T.renderer.render(T.scene,T.camera); need3D=false}
+  if(moved||need3D||moving){T.renderer.render(T.scene,T.camera); need3D=false}
   requestAnimationFrame(tick3D);
 }
 function snapshot3D(){
   const t=init3D(); if(!t) return null;
   if(dirty3D||!t.group.children.length) build3D(); if(!t.group.children.length) return null;
   const prevSize=t.renderer.getSize(new THREE.Vector2()), prevPos=t.camera.position.clone(), prevTgt=t.controls.target.clone(), prevAsp=t.camera.aspect, prevOpen=openV;
-  openV=0; applyOpen();
+  const prevEx=explV, prevX=xray3D, prevL=luz3D; openV=0; explV=0; luz3D="normal"; applyLuz(); if(xray3D){xray3D=false; applyXray()} applyOpen();
   t.renderer.setPixelRatio(1); t.renderer.setSize(1400,1000,false); t.camera.aspect=1.4; t.camera.updateProjectionMatrix(); cam3D("iso");
   t.renderer.setClearColor(0xf4f5f7,1); t.renderer.render(t.scene,t.camera);
   const url=t.renderer.domElement.toDataURL("image/jpeg",.86);
   t.renderer.setClearColor(0x000000,0); t.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  if(prevSize.x) t.renderer.setSize(prevSize.x,prevSize.y,false); t.camera.aspect=prevAsp||1; t.camera.position.copy(prevPos); t.controls.target.copy(prevTgt); t.camera.updateProjectionMatrix(); openV=prevOpen; applyOpen();
+  if(prevSize.x) t.renderer.setSize(prevSize.x,prevSize.y,false); t.camera.aspect=prevAsp||1; t.camera.position.copy(prevPos); t.controls.target.copy(prevTgt); t.camera.updateProjectionMatrix(); openV=prevOpen; explV=prevEx; luz3D=prevL; applyLuz(); if(prevX){xray3D=true; applyXray()} applyOpen();
   return {url,w:1400,h:1000};
 }
 $$("[data-cam]").forEach(b=>b.onclick=()=>cam3D(b.dataset.cam));
 $("#bOpen").onclick=()=>{open3D=!open3D; $("#bOpen").textContent=open3D?"Fechar portas e gavetas":"Abrir portas e gavetas"};
 
+$("#bExpl").onclick=()=>{expl3D=!expl3D; $("#bExpl").setAttribute("aria-pressed",String(expl3D)); need3D=true};
+$("#bXray").onclick=()=>{xray3D=!xray3D; $("#bXray").setAttribute("aria-pressed",String(xray3D)); applyXray()};
+$$("[data-luz]").forEach(b=>b.onclick=()=>{luz3D=b.dataset.luz; applyLuz()});
+
+/* ===================== ambiente do cliente: paredes, piso e foto de fundo ===================== */
+const ROOM_WALL=[["Branco","#f2f0ec"],["Off-white","#e9e3d8"],["Cinza claro","#d5d6d4"],["Areia","#ddcdb5"],["Verde","#b9c6b0"],["Azul","#b5c4cf"],["Grafite","#5b5f66"]];
+const ROOM_FLOOR=[["Madeira clara","#c9a77f"],["Madeira escura","#7d5a3f"],["Porcelanato cinza","#b9b9b6"],["Porcelanato bege","#d8cdbb"],["Cimento queimado","#9a9a96"]];
+let roomPhoto=null; // foto só nesta tela: não é salva no projeto nem enviada
+function roomDefaults(){
+  const mods=P.items.filter(i=>i.t==="mod"&&visible(i)); let x0=0,x1=200,h=0;
+  if(mods.length){x0=Math.min(...mods.map(m=>m.x)); x1=Math.max(...mods.map(m=>m.x+m.W)); h=Math.max(...mods.map(m=>-m.y))}
+  return {on:false,x:Math.round(x0-30),W:Math.round(x1-x0+60),H:Math.max(260,Math.ceil(h/10)*10+20),D:300,sides:"ambas",wall:1,floor:0};
+}
+function buildRoom(t){
+  if(t.room){t.scene.remove(t.room); t.room.traverse(o=>{if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose()})}
+  t.room=null; const R=P.room; if(!R||!R.on) return;
+  const g=new THREE.Group(), wc=new THREE.Color((ROOM_WALL[R.wall]||ROOM_WALL[0])[1]).convertSRGBToLinear(), fc=new THREE.Color((ROOM_FLOOR[R.floor]||ROOM_FLOOR[0])[1]).convertSRGBToLinear();
+  const wm=new THREE.MeshStandardMaterial({color:wc,roughness:.95}), fm=new THREE.MeshStandardMaterial({color:fc,roughness:.8});
+  const plane=(w,h,m)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); o.receiveShadow=true; return o};
+  const x0=+R.x||0, W=Math.max(50,+R.W||200), H=Math.max(200,+R.H||260), D=Math.max(100,+R.D||300);
+  const back=plane(W,H,wm); back.position.set(x0+W/2,H/2,-.6); g.add(back);
+  const floor=plane(W,D,fm); floor.rotation.x=-Math.PI/2; floor.position.set(x0+W/2,-.05,D/2); g.add(floor);
+  // paredes laterais só com a face de dentro: vistas de fora, somem e não tapam o móvel
+  if(R.sides==="esquerda"||R.sides==="ambas"){const l=plane(D,H,wm); l.rotation.y=Math.PI/2; l.position.set(x0,H/2,D/2); g.add(l)}
+  if(R.sides==="direita"||R.sides==="ambas"){const r=plane(D,H,wm); r.rotation.y=-Math.PI/2; r.position.set(x0+W,H/2,D/2); g.add(r)}
+  // rodapé da parede, para dar escala
+  const rp=new THREE.Mesh(new THREE.BoxGeometry(W,7,1),new THREE.MeshStandardMaterial({color:0xf4f2ee,roughness:.7})); rp.position.set(x0+W/2,3.5,-.1); g.add(rp);
+  t.scene.add(g); t.room=g;
+}
+function showRoom(){
+  const R=Object.assign(roomDefaults(),P.room||{}), sw=(k,arr)=>`<div class="sw2" role="group">${arr.map(([n,c],i)=>`<button type="button" data-${k}="${i}" style="background:${c}" aria-label="${n}" title="${n}" aria-pressed="${+R[k]===i}"></button>`).join("")}</div>`;
+  dlg(`<h2>Ambiente do cliente</h2><p class="note">Monte a parede e o piso do cômodo com as medidas do local para mostrar o móvel no lugar. Para ver de cima (planta), use o botão Topo.</p>
+    <label class="sw-row"><input type="checkbox" id="rOn" ${P.room&&P.room.on?"checked":""}> Mostrar o cômodo no 3D</label>
+    <div class="r3"><label class="f"><span class="lb">Largura da parede</span>${uIn("W",toU(R.W)).replace('data-k="W"','id="rW"')}</label>
+    <label class="f"><span class="lb">Pé-direito</span>${uIn("H",toU(R.H)).replace('data-k="H"','id="rH"')}</label>
+    <label class="f"><span class="lb">Profundidade do cômodo</span>${uIn("D",toU(R.D)).replace('data-k="D"','id="rD"')}</label></div>
+    <div class="r2"><label class="f"><span class="lb">Início da parede (posição no desenho)</span>${uIn("x",toU(R.x)).replace('data-k="x"','id="rX"')}</label>
+    <div class="f"><span class="lb">Paredes laterais</span><div class="seg" role="group">${[["nenhuma","Nenhuma"],["esquerda","Esquerda"],["direita","Direita"],["ambas","As duas"]].map(([k,l])=>`<button type="button" data-sd="${k}" aria-pressed="${R.sides===k}">${l}</button>`).join("")}</div></div></div>
+    <div class="f"><span class="lb">Cor da parede</span>${sw("wall",ROOM_WALL)}</div>
+    <div class="f"><span class="lb">Piso</span>${sw("floor",ROOM_FLOOR)}</div>
+    <div class="f"><span class="lb">Foto do cômodo como fundo (opcional)</span><input type="file" accept="image/*" id="rPh" class="in"><span class="note">A foto aparece atrás do móvel só nesta tela. Ela não é salva no projeto nem enviada para lugar nenhum. Para combinar melhor, desligue o cômodo e gire o 3D até a posição da foto.</span>${roomPhoto?`<button type="button" class="btn sm ghost" data-rph0>Tirar a foto</button>`:""}</div>
+    <div class="row act"><button class="btn ghost" data-x>Cancelar</button><button class="btn pri" data-ok>Aplicar</button></div>`,el=>{
+    let sides=R.sides, wall=+R.wall, floor=+R.floor;
+    el.addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
+      if(d.sd){sides=d.sd; $$("[data-sd]",el).forEach(x=>x.setAttribute("aria-pressed",x===b))}
+      if(d.wall!==undefined){wall=+d.wall; $$("[data-wall]",el).forEach(x=>x.setAttribute("aria-pressed",x===b))}
+      if(d.floor!==undefined){floor=+d.floor; $$("[data-floor]",el).forEach(x=>x.setAttribute("aria-pressed",x===b))}
+      if(d.rph0!==undefined){if(roomPhoto) URL.revokeObjectURL(roomPhoto); roomPhoto=null; applyLuz(); b.remove()}});
+    $("#rPh",el).onchange=e=>{const f=e.target.files[0]; if(!f) return; if(roomPhoto) URL.revokeObjectURL(roomPhoto); roomPhoto=URL.createObjectURL(f); applyLuz()};
+    $("[data-x]",el).onclick=closeDlg;
+    $("[data-ok]",el).onclick=()=>{const g=id=>parseN($(id,el).value)/U();
+      P.room={on:$("#rOn",el).checked,W:g("#rW")||R.W,H:g("#rH")||R.H,D:g("#rD")||R.D,x:isFinite(g("#rX"))?g("#rX"):R.x,sides,wall,floor};
+      save(); closeDlg(); dirty3D=true; if(T){build3D(); cam3D("iso")}};
+  });
+}
+$("#bRoom").onclick=showRoom;
 /* ===================== abas ===================== */
 let curView="draw";
 $$("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
@@ -3054,9 +3520,10 @@ function setView(v){
 }
 
 /* ===================== ajuda: assistente que tira dúvidas ===================== */
-const APP_VER="v0.13.6 beta";
+const APP_VER="v0.13.7 beta";
 /* novidades de cada versão: a mais nova primeiro. Ao publicar uma versão, acrescente um item aqui e mude APP_VER */
 const CHANGES=[
+  {v:"v0.13.7 beta",items:["Cliente escolhe as cores: o arquivo 3D para o cliente agora tem o cartão Teste as cores. O cliente troca a cor da caixa e das portas de cada móvel, sem mudar as medidas, e as cores escolhidas vão junto na mensagem de Aprovar ou Pedir ajuste do WhatsApp.","Luz do ambiente no 3D: veja o móvel com luz normal, de manhã, de tarde ou de noite (com luminária). No arquivo do cliente também.","Vista explodida: separa as peças do móvel para mostrar como ele é montado. Raio-X: deixa as chapas transparentes e mostra dobradiças e corrediças no lugar.","Horas de produção: o Orçamento estima quantas horas o projeto leva (corte, fita, furação e montagem). Digite o valor da sua hora e toque em Usar na mão de obra.","Biblioteca de modelos: em Inserir móvel, 100 projetos prontos em 10 categorias (cozinha, quarto, banheiro, sala, escritório, lavanderia, closet, infantil, entrada e área gourmet), com busca, filtros de largura e nível, tempo estimado e favoritos.","Montagem passo a passo: a aba Peças e corte mostra o roteiro de montagem de cada móvel com os códigos das peças.","Ambiente do cliente: no 3D, o botão Ambiente monta a parede, as paredes laterais e o piso do cômodo com as medidas do local. Também dá para pôr uma foto do cômodo atrás do móvel, só na tela, sem salvar nem enviar."]},
   {v:"v0.13.6 beta",items:["Falar ou escrever entende mais: vários móveis numa frase só (“balcão de 1,80 m com 4 gavetas e um aéreo de 1,80 com 3 portas”), medidas em metros e milímetros (“um metro e vinte”, “450 mm”), números por extenso, “dois aéreos de 60” e “sem rodapé”. Tudo isso é entendido no próprio aparelho, sem gastar pedidos de IA e até sem internet.","Quando você não diz uma medida, o app avisa qual medida comum usou, para você conferir.","Aviso de privacidade antes do primeiro uso do microfone: explica que o navegador transforma a voz em texto, que o AutoMarcen não grava o áudio e quando o texto vai para a IA."]},
   {v:"v0.13.5 beta",items:["Área de MDF: as abas Peças e corte e Orçamento, e também o PDF do cliente, agora mostram quantos metros quadrados de MDF o projeto gasta, somando as chapas de todos os materiais e cores. Fica mais fácil conferir o material e comparar com o preço por m² do fornecedor."]},
   {v:"v0.13.4 beta",items:["Cor nas abas Plano de corte e Orçamento: ao trocar o acabamento de um móvel, cada cor agora vira uma chapa separada na lista de corte, nos desenhos das chapas e no orçamento. Móveis de cores diferentes não são mais somados como se fossem a mesma chapa."]},
