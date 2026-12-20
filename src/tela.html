@@ -72,12 +72,13 @@
     <!-- 3D -->
     <section class="view" id="v-3d" hidden>
       <div class="stage">
-        <canvas id="c3d" aria-label="Visualização 3D"></canvas>
+        <canvas id="c3d" tabindex="0" aria-label="Visualização 3D. Toque num móvel para selecionar e arraste para mudar de lugar. Pelo teclado: setas movem o móvel selecionado, Shift com setas move 10 vezes mais, Esc tira a seleção." aria-describedby="live3d"></canvas>
         <div class="float f3l" style="top:12px;left:12px">
           <button class="btn sm" data-cam="front">Frente</button>
           <button class="btn sm" data-cam="iso">3/4</button>
           <button class="btn sm" data-cam="top">Topo</button>
           <button class="btn sm" id="bRoom" title="Paredes, piso e foto do cômodo do cliente">Ambiente</button>
+          <select class="in sel3d" id="s3d" aria-label="Escolher o móvel para mover e ajustar" hidden></select>
         </div>
         <div class="float f3r" style="top:12px;right:12px">
           <button class="btn sm pri" id="bOpen">Abrir portas e gavetas</button>
@@ -88,6 +89,8 @@
           <span class="lb">Luz</span>
           <div class="seg"><button data-luz="normal" aria-pressed="true">Normal</button><button data-luz="manha" aria-pressed="false">Manhã</button><button data-luz="tarde" aria-pressed="false">Tarde</button><button data-luz="noite" aria-pressed="false">Noite</button></div>
         </div>
+        <div class="card3d" id="ctx3d" role="region" aria-label="Móvel selecionado" hidden></div>
+        <p class="sr-only" id="live3d" aria-live="polite"></p>
         <div class="empty" id="e3d" hidden><div id="e3dBody"></div></div>
         <div class="banner3d" id="b3d" hidden><p>As linhas do desenho aparecem na parede. Para virar móvel com portas e gavetas, use <b>Gerar móvel</b>.</p><button class="btn pri sm" data-go="conv">Gerar do desenho</button></div>
       </div>

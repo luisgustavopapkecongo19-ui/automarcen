@@ -19,6 +19,7 @@ function init3D(){
   const group=new THREE.Group(); scene.add(group);
   T={renderer,scene,camera,controls,group,doors:[],drawers:[],sun,hemi,fill,lamp};
   new ResizeObserver(()=>size3D()).observe(canvas.parentElement);
+  setupMove3D(canvas);
   return T;
 }
 function size3D(){if(!T) return; need3D=true; const r=$("#c3d").getBoundingClientRect(); if(!r.width) return; T.renderer.setSize(r.width,r.height,false); T.camera.aspect=r.width/r.height; T.camera.updateProjectionMatrix()}
@@ -81,6 +82,7 @@ function build3D(){
     }
     addHardware(g,doors,drawers);
     markExplode(t.group.children.slice(first),{x:ox+g.W/20,y:oy+g.H/20,z:g.D/20},g);
+    for(const o of t.group.children.slice(first)) o.userData.mid=m.id; // para tocar e mover o móvel no 3D
   }
   // desenho 2D na parede (linhas, retângulos, círculos, traços) e retângulos com profundidade como sólidos
   const pos=[], cols=[], tmp=new THREE.Color();
@@ -185,8 +187,9 @@ function show3DEmpty(kind){
   e.hidden=false;
 }
 function applyOpen(){if(!T) return; need3D=true;
-  for(const o of T.group.children){const b=o.userData.base; if(!b) continue; o.position.copy(b); if(o.userData.ex&&explV) o.position.addScaledVector(o.userData.ex,explV)}
-  for(const d of T.doors) d.rotation.y=-d.userData.sign*openV*1.75; for(const d of T.drawers) d.position.z+=openV*d.userData.out; for(const d of T.slides||[]) d.position.x+=openV*d.userData.dx}
+  for(const o of T.group.children){const b=o.userData.base; if(!b) continue; o.position.copy(b); if(o.userData.ex&&explV) o.position.addScaledVector(o.userData.ex,explV); if(mv3&&mv3.off&&o.userData.mid===mv3.id) o.position.add(mv3.off)}
+  for(const d of T.doors) d.rotation.y=-d.userData.sign*openV*1.75; for(const d of T.drawers) d.position.z+=openV*d.userData.out; for(const d of T.slides||[]) d.position.x+=openV*d.userData.dx;
+  updSelBox3D()}
 function cam3D(kind){ need3D=true;
   if(!T) return; const box=new THREE.Box3().setFromObject(T.group); if(box.isEmpty()) return;
   const c=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3());
@@ -211,12 +214,12 @@ function snapshot3D(){
   const t=init3D(); if(!t) return null;
   if(dirty3D||!t.group.children.length) build3D(); if(!t.group.children.length) return null;
   const prevSize=t.renderer.getSize(new THREE.Vector2()), prevPos=t.camera.position.clone(), prevTgt=t.controls.target.clone(), prevAsp=t.camera.aspect, prevOpen=openV;
-  const prevEx=explV, prevX=xray3D, prevL=luz3D; openV=0; explV=0; luz3D="normal"; applyLuz(); if(xray3D){xray3D=false; applyXray()} applyOpen();
+  const prevEx=explV, prevX=xray3D, prevL=luz3D, sb=t.selBox, sbv=sb&&sb.visible; if(sb) sb.visible=false; openV=0; explV=0; luz3D="normal"; applyLuz(); if(xray3D){xray3D=false; applyXray()} applyOpen();
   t.renderer.setPixelRatio(1); t.renderer.setSize(1400,1000,false); t.camera.aspect=1.4; t.camera.updateProjectionMatrix(); cam3D("iso");
   t.renderer.setClearColor(0xf4f5f7,1); t.renderer.render(t.scene,t.camera);
   const url=t.renderer.domElement.toDataURL("image/jpeg",.86);
   t.renderer.setClearColor(0x000000,0); t.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  if(prevSize.x) t.renderer.setSize(prevSize.x,prevSize.y,false); t.camera.aspect=prevAsp||1; t.camera.position.copy(prevPos); t.controls.target.copy(prevTgt); t.camera.updateProjectionMatrix(); openV=prevOpen; explV=prevEx; luz3D=prevL; applyLuz(); if(prevX){xray3D=true; applyXray()} applyOpen();
+  if(prevSize.x) t.renderer.setSize(prevSize.x,prevSize.y,false); t.camera.aspect=prevAsp||1; t.camera.position.copy(prevPos); t.controls.target.copy(prevTgt); t.camera.updateProjectionMatrix(); openV=prevOpen; explV=prevEx; luz3D=prevL; applyLuz(); if(prevX){xray3D=true; applyXray()} applyOpen(); if(sb) sb.visible=sbv;
   return {url,w:1400,h:1000};
 }
 $$("[data-cam]").forEach(b=>b.onclick=()=>cam3D(b.dataset.cam));

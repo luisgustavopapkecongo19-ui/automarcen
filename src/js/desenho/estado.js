@@ -7,7 +7,7 @@ function pushUndo(){undoS.push(JSON.stringify(P.items)); if(undoS.length>120) un
 function doUndo(){if(!undoS.length)return; redoS.push(JSON.stringify(P.items)); P.items=JSON.parse(undoS.pop()); afterEdit(true)}
 function doRedo(){if(!redoS.length)return; undoS.push(JSON.stringify(P.items)); P.items=JSON.parse(redoS.pop()); afterEdit(true)}
 function updUndo(){$("#bUndo").disabled=$("#bUndo2").disabled=!undoS.length; $("#bRedo").disabled=$("#bRedo2").disabled=!redoS.length}
-function afterEdit(clean){if(clean) sel=new Set([...sel].filter(id=>P.items.some(i=>i.id===id))); touch(); save(); draw(); renderPanel(); updUndo(); updCtx(); dirty3D=true}
+function afterEdit(clean){if(clean) sel=new Set([...sel].filter(id=>P.items.some(i=>i.id===id))); touch(); save(); draw(); renderPanel(); updUndo(); updCtx(); dirty3D=true; if(window.mv3Ready) refresh3D()}
 const byId=id=>P.items.find(i=>i.id===id);
 const selItems=()=>P.items.filter(i=>sel.has(i.id));
 
